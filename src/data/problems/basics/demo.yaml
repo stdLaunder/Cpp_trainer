@@ -1,0 +1,17 @@
+id: demo
+title: Тестовая задача
+topic: basics
+difficulty: 1
+standard: cpp17
+tags: [arithmetic]
+code: |
+  #include <iostream>
+  int main() {
+      std::cout << 2 + 3;
+  }
+answer:
+  verdict: OK
+  stdout: "5"
+hints:
+  - Сложение выполняется до передачи результата в поток.
+explanation: Программа корректна и выводит 5.

@@ -1,0 +1,8 @@
+---
+import '../styles/global.css';
+const {title='C++ Trainer'}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title}</title></head>
+<body><header><nav><a class="brand" href={base+'/'}>C++ / Trainer</a><a href={base+'/train/'}>Темы</a><a href={base+'/exams/'}>Контрольные</a><a href={base+'/statistics/'}>Прогресс</a></nav></header><main><slot/></main></body></html>

@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import Trainer from '../../components/Trainer';
+import {catalog} from '../../engine/catalog';
+export async function getStaticPaths(){const {problems,exams}=await catalog();return exams.map(exam=>({params:{id:exam.id},props:{exam,problems:exam.problems.map(ref=>problems.find(p=>p.id===ref.id)!)}}));}
+const {exam,problems}=Astro.props;
+---
+<Base title={exam.title}><h1>{exam.title}</h1><Trainer client:load problems={problems} sessionKey={'exam:'+exam.id} exam={exam}/></Base>
