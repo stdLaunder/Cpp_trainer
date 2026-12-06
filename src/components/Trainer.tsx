@@ -1,39 +1,202 @@
-import {useEffect,useState} from 'react';
-import type {Problem,Response,Verdict,Exam} from '../engine/types';
-import {check} from '../engine/checker';
-import {saveAttempt} from '../engine/storage';
-const labels:Record<Verdict,string>={OK:'Корректно',UB:'Undefined Behavior',CE:'Compilation Error',RE:'Runtime Error'};
-type State={index:number;responses:Record<string,Response>;submitted:string[];finished:boolean;deadline:number|null;hints:Record<string,number>};
-const initial=():State=>({index:0,responses:{},submitted:[],finished:false,deadline:null,hints:{}});
-export default function Trainer({problems,sessionKey,exam}:{problems:Problem[];sessionKey:string;exam?:Exam}){
- const key='cpp-trainer:v1:session:'+sessionKey;
- const [s,setS]=useState<State>(initial);
- const [ready,setReady]=useState(false);
- const [now,setNow]=useState(0);
- useEffect(()=>{try{const raw=localStorage.getItem(key);if(raw){const stored=JSON.parse(raw) as State;if(stored.index>=0&&stored.index<problems.length)setS(stored);}}catch{}setReady(true);setNow(Date.now());},[key,problems.length]);
- useEffect(()=>{if(ready)try{localStorage.setItem(key,JSON.stringify(s));}catch{}},[s,ready,key]);
- useEffect(()=>{if(!exam||!s.deadline||s.finished)return;const tick=()=>setNow(Date.now());tick();const id=setInterval(tick,1000);return()=>clearInterval(id);},[exam,s.deadline,s.finished]);
- function finish(){if(s.finished)return;for(const p of problems){const response=s.responses[p.id];if(response)saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now()});}setS(old=>({...old,finished:true}));}
- useEffect(()=>{if(exam&&s.deadline&&now>=s.deadline&&!s.finished)finish();},[now,s.deadline,s.finished,exam]);
- if(!problems.length)return <p className="panel">В этом разделе пока нет задач.</p>;
- if(!ready)return <p>Загрузка…</p>;
- if(exam&&!s.deadline&&!s.finished)return <section className="panel"><p>{exam.duration} минут · {problems.length} задач. Ответы после сдачи.</p><button onClick={()=>setS({...initial(),deadline:Date.now()+exam.duration*60000})}>Начать</button></section>;
- const p=problems[s.index]??problems[0];
- const response=s.responses[p.id];
- const visible=s.finished||(!exam&&s.submitted.includes(p.id));
- const result=response&&visible?check(p.answer,response):null;
- const hint=s.hints[p.id]??0;
- function edit(patch:Partial<Response>){setS(old=>({...old,responses:{...old.responses,[p.id]:{...(old.responses[p.id] ?? {verdict:'OK' as const,stdout:'',explanation:''}),...patch}},submitted:old.submitted.filter(id=>id!==p.id)}));}
- function submit(){if(!response)return;saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now()});setS(old=>({...old,submitted:[...old.submitted,p.id]}));}
- return <section><div className="toolbar"><span>Задача {s.index+1} / {problems.length}</span>{exam&&s.deadline&&!s.finished&&<strong>{Math.ceil(Math.max(0,s.deadline-now)/1000/60)} мин</strong>}</div>
- <div className="toolbar">{problems.map((q,i)=><button key={q.id} className={i===s.index?'active':'secondary'} onClick={()=>setS(old=>({...old,index:i}))}>{i+1}{s.responses[q.id]?' ·':''}</button>)}</div>
- <div className="workspace"><article className="panel"><div className="toolbar"><strong>{exam&&!s.finished?'Исходный код':p.title}</strong><span>{p.standard}</span></div><pre><code>{p.code}</code></pre></article>
- <article className="panel"><h2>Как отработает программа?</h2><fieldset disabled={visible}><legend>Классификация</legend>{(Object.keys(labels) as Verdict[]).map(v=><label className="option" key={v}><input type="radio" name="verdict" checked={response?.verdict===v} onChange={()=>edit({verdict:v})}/>{v} — {labels[v]}</label>)}
- {response?.verdict==='OK'&&<label>Вывод<textarea value={response.stdout} onChange={e=>edit({stdout:e.target.value})}/></label>}
- {response?.verdict==='UB'&&<label>Причина UB<textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})}/></label>}</fieldset>
- {!exam&&!visible&&<><button disabled={!response||(response.verdict==='UB'&&!response.explanation.trim())} onClick={submit}>Проверить</button> <button className="secondary" disabled={hint>=p.hints.length} onClick={()=>setS(old=>({...old,hints:{...old.hints,[p.id]:hint+1}}))}>Подсказка</button>{p.hints.slice(0,hint).map((h,i)=><p key={i}>{h}</p>)}</>}
- {visible&&<div role="status"><h3>{!response?'Нет ответа':!result?.verdictCorrect?'Неверная классификация':result.detailsCorrect===false?'Неверный вывод':result.detailsCorrect===null?'Классификация верна; обоснование проверь самостоятельно':'Верно'}</h3><p>Ответ: {p.answer.verdict}</p>{p.answer.verdict==='OK'&&<pre>{p.answer.stdout||'(пустой вывод)'}</pre>}<p>{p.explanation}</p>{!exam&&<button className="secondary" onClick={()=>setS(old=>({...old,submitted:old.submitted.filter(id=>id!==p.id)}))}>Повторить</button>}</div>}
- </article></div>
- <div className="toolbar"><button className="secondary" disabled={s.index===0} onClick={()=>setS(old=>({...old,index:old.index-1}))}>Назад</button><button disabled={s.index===problems.length-1} onClick={()=>setS(old=>({...old,index:old.index+1}))}>Далее</button>{exam&&!s.finished&&<button onClick={()=>{if(window.confirm('Завершить контрольную?'))finish();}}>Сдать</button>}{exam&&s.finished&&<button onClick={()=>setS(initial())}>Начать заново</button>}</div>
- {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>s.responses[q.id]?.verdict===q.answer.verdict).length}/{problems.length}. Обоснования UB оцениваются самостоятельно.</p>}</section>;
+import { useEffect, useRef, useState } from 'react';
+import type { Problem, Response, Verdict, Exam } from '../engine/types';
+import type { HighlightedCode } from '../engine/highlight';
+import { check } from '../engine/checker';
+import { saveAttempt } from '../engine/storage';
+import { canSubmit, nextIndex, taskStatus, type TaskStatus } from '../engine/navigation';
+import CodeViewer from './CodeViewer';
+
+const verdicts: Verdict[] = ['UB','CE','RE','OK'];
+const labels: Record<Verdict,string> = {
+  UB:'Undefined Behavior', CE:'Compilation Error', RE:'Runtime Error', OK:'Корректно',
+};
+const statusLabels: Record<TaskStatus,string> = {
+  untouched:'Нет ответа', draft:'Черновик', skipped:'Пропущена',
+  correct:'Верно', incorrect:'Ошибка', review:'Нужна самопроверка', saved:'Ответ сохранён',
+};
+
+type State = {
+  index:number; responses:Record<string,Response>; submitted:string[];
+  finished:boolean; deadline:number|null; hints:Record<string,number>; skipped:string[];
+};
+const initial = ():State => ({
+  index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[],
+});
+
+interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam }
+
+export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
+  const key='cpp-trainer:v1:session:'+sessionKey;
+  const [s,setS]=useState<State>(initial);
+  const [ready,setReady]=useState(false);
+  const [now,setNow]=useState(0);
+  const finishing=useRef(false);
+  useEffect(()=>{
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw){
+        const stored=JSON.parse(raw) as Partial<State>;
+        if(typeof stored.index==='number'&&stored.index>=0&&stored.index<problems.length)
+          setS({...initial(),...stored});
+      }
+    }catch{}
+    setReady(true);setNow(Date.now());
+  },[key,problems.length]);
+  useEffect(()=>{
+    if(ready)try{localStorage.setItem(key,JSON.stringify(s));}catch{}
+  },[s,ready,key]);
+  useEffect(()=>{
+    if(!exam||!s.deadline||s.finished)return;
+    const tick=()=>setNow(Date.now());
+    tick();const id=setInterval(tick,1000);return()=>clearInterval(id);
+  },[exam,s.deadline,s.finished]);
+
+  const p=problems[s.index]??problems[0];
+  const response=p?s.responses[p.id]:undefined;
+  const visible=s.finished||(!exam&&!!p&&s.submitted.includes(p.id));
+  const result=p&&response&&visible?check(p.answer,response):null;
+  const hint=p?s.hints[p.id]??0:0;
+  const active=ready&&!!p&&(!exam||!!s.deadline)&&!s.finished;
+  const submitEnabled=active&&!exam&&!visible&&canSubmit(response);
+
+  function finish(){
+    if(s.finished||finishing.current)return;
+    finishing.current=true;
+    for(const problem of problems){
+      const answer=s.responses[problem.id];
+      if(answer)saveAttempt({problemId:problem.id,response:answer,result:check(problem.answer,answer),timestamp:Date.now()});
+    }
+    setS(old=>({...old,finished:true}));
+  }
+  useEffect(()=>{
+    if(exam&&s.deadline&&now>=s.deadline&&!s.finished)finish();
+  },[now,s.deadline,s.finished,exam]);
+
+  function edit(patch:Partial<Response>){
+    if(!p||!active||visible)return;
+    setS(old=>({...old,responses:{...old.responses,[p.id]:{
+      ...(old.responses[p.id]??{verdict:'OK' as const,stdout:'',explanation:''}),...patch,
+    }},submitted:old.submitted.filter(id=>id!==p.id),skipped:old.skipped.filter(id=>id!==p.id)}));
+  }
+  function submit(){
+    if(!p||!response||!submitEnabled)return;
+    saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now()});
+    setS(old=>({...old,submitted:[...old.submitted,p.id],skipped:old.skipped.filter(id=>id!==p.id)}));
+  }
+  function go(index:number){
+    setS(old=>({...old,index:Math.max(0,Math.min(index,problems.length-1))}));
+  }
+  function skip(){
+    if(!p||!active||visible)return;
+    setS(old=>({...old,skipped:[...new Set([...old.skipped,p.id])],index:nextIndex(old.index,problems.length)}));
+  }
+  function reset(){
+    finishing.current=false;setS(initial());
+  }
+  useEffect(()=>{
+    function keydown(e:KeyboardEvent){
+      if(!active||visible||e.repeat||e.isComposing)return;
+      const target=e.target;
+      const editable=target instanceof HTMLElement&&(target.isContentEditable||!!target.closest('input, textarea, select'));
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&submitEnabled&&!e.altKey){
+        e.preventDefault();submit();return;
+      }
+      if(editable||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+      const index=Number(e.key)-1;
+      if(/^[1-4]$/.test(e.key)){e.preventDefault();edit({verdict:verdicts[index]});}
+    }
+    window.addEventListener('keydown',keydown);
+    return()=>window.removeEventListener('keydown',keydown);
+  });
+
+  if(!problems.length)return <p className="panel">В этом разделе пока нет задач.</p>;
+  if(!ready)return <p>Загрузка…</p>;
+  if(exam&&!s.deadline&&!s.finished)return <section className="panel">
+    <p>{exam.duration} минут · {problems.length} задач. Ответы после сдачи.</p>
+    <button onClick={()=>{finishing.current=false;setNow(Date.now());setS({...initial(),deadline:Date.now()+exam.duration*60000});}}>Начать</button>
+  </section>;
+
+  const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished));
+  const completed=exam&&!s.finished?statuses.filter(v=>v==='saved').length:statuses.filter(v=>v==='correct'||v==='incorrect'||v==='review').length;
+  const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
+  const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+  return <section className="trainer">
+    <div className="trainer-heading">
+      <div><p className="eyebrow">ЗАДАЧА {s.index+1} / {problems.length}</p>
+        <h2>{exam&&!s.finished?'Исходный код':p.title}</h2>
+      </div>
+      {exam&&!s.finished?<strong className="timer" aria-label="Оставшееся время">{time}</strong>
+        :<span className="difficulty" aria-label={'Сложность '+p.difficulty+' из 5'}>{'★'.repeat(p.difficulty)}{'☆'.repeat(5-p.difficulty)}</span>}
+    </div>
+    <div className="progress-track" role="progressbar" aria-label="Прогресс" aria-valuenow={completed} aria-valuemax={problems.length} aria-valuemin={0}>
+      <div style={{width:100*completed/problems.length+'%'}}/>
+    </div>
+    <nav className="task-nav" aria-label="Навигация по задачам">
+      {problems.map((q,i)=><button type="button" key={q.id}
+        className={'task-number status-'+statuses[i]+(i===s.index?' current':'')}
+        aria-current={i===s.index?'step':undefined}
+        aria-label={'Задача '+(i+1)+': '+statusLabels[statuses[i]]}
+        title={statusLabels[statuses[i]]} onClick={()=>go(i)}>
+        {i+1}<span aria-hidden="true" className="status-dot"/>
+      </button>)}
+    </nav>
+    <div className="status-legend">
+      {(exam&&!s.finished?['untouched','saved','skipped']:['untouched','draft','correct','incorrect','review','skipped']).map(v=>
+        <span key={v} className={'status-'+v}><i className="status-dot"/>{statusLabels[v as TaskStatus]}</span>)}
+    </div>
+    <div className="workspace">
+      <CodeViewer lines={highlighted[s.index]??[]} standard={p.standard}
+        selectable={active&&!visible&&response?.verdict==='UB'}
+        selected={response?.verdict==='UB'?response.ubLine:undefined}
+        onSelect={ubLine=>edit({ubLine})}/>
+      <article className="panel answer-panel">
+        <h2>Как отработает программа?</h2>
+        <fieldset disabled={visible}>
+          <legend className="sr-only">Классификация</legend>
+          {verdicts.map((v,i)=><label className={'verdict-option'+(response?.verdict===v?' selected-verdict':'')} key={v}>
+            <input type="radio" name="verdict" checked={response?.verdict===v} onChange={()=>edit({verdict:v})}/>
+            <strong>{v}</strong><span>{labels[v]}</span><kbd>{i+1}</kbd>
+          </label>)}
+          {response?.verdict==='OK'&&<label className="answer-field">Вывод программы
+            <textarea className="stdout" spellCheck={false} value={response.stdout} onChange={e=>edit({stdout:e.target.value})} placeholder="Пустое поле = пустой вывод"/>
+          </label>}
+          {response?.verdict==='UB'&&<>
+            <div className="answer-field">Строка возникновения UB <small>(необязательно)</small>
+              <p className="line-selection">{response.ubLine?'Строка '+response.ubLine:'Не выбрана'}
+                {response.ubLine&&!visible&&<button type="button" className="secondary small-button" onClick={()=>edit({ubLine:undefined})}>Сбросить</button>}
+              </p>
+            </div>
+            <label className="answer-field">Обоснование
+              <textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})} placeholder="Почему поведение неопределённое?"/>
+            </label>
+          </>}
+        </fieldset>
+        {!exam&&!visible&&<>
+          <button type="button" className="submit-button" disabled={!submitEnabled} onClick={submit}>Проверить <kbd>Ctrl+Enter</kbd></button>
+          <div className="hint-area">
+            <button type="button" className="secondary" disabled={hint>=p.hints.length}
+              onClick={()=>setS(old=>({...old,hints:{...old.hints,[p.id]:Math.min(hint+1,p.hints.length)}}))}>Подсказка ({hint}/{p.hints.length})</button>
+            {p.hints.slice(0,hint).map((h,i)=><div className="hint-box" key={i}><strong>Подсказка {i+1}</strong><p>{h}</p></div>)}
+          </div>
+        </>}
+        {visible&&<div className={'feedback '+(result?.verdictCorrect&&result.detailsCorrect!==false?'feedback-good':'feedback-bad')} role="status">
+          <h3>{!response?'Нет ответа':!result?.verdictCorrect?'Неверная классификация':result.detailsCorrect===false?'Неверный вывод':result.detailsCorrect===null?'Классификация верна; обоснование проверь самостоятельно':'Верно'}</h3>
+          <p>Ответ: <strong>{p.answer.verdict}</strong></p>
+          {p.answer.verdict==='OK'&&<pre>{p.answer.stdout||'(пустой вывод)'}</pre>}
+          <p className="explanation">{p.explanation}</p>
+          {!exam&&<button className="secondary" onClick={()=>setS(old=>({...old,submitted:old.submitted.filter(id=>id!==p.id)}))}>Повторить</button>}
+        </div>}
+      </article>
+    </div>
+    <div className="trainer-footer">
+      <button className="secondary" disabled={s.index===0} onClick={()=>go(s.index-1)}>← Назад</button>
+      <div className="footer-actions">
+        {active&&!visible&&<button className="secondary" onClick={skip}>Пропустить</button>}
+        <button disabled={s.index===problems.length-1} onClick={()=>go(s.index+1)}>Далее →</button>
+        {exam&&!s.finished&&<button onClick={()=>{if(window.confirm('Завершить контрольную?'))finish();}}>Сдать</button>}
+        {exam&&s.finished&&<button onClick={reset}>Начать заново</button>}
+      </div>
+    </div>
+    {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>s.responses[q.id]?.verdict===q.answer.verdict).length}/{problems.length}. Обоснования UB оцениваются самостоятельно.</p>}
+  </section>;
 }

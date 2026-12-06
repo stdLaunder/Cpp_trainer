@@ -4,5 +4,21 @@ const {title='C++ Trainer'}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title}</title></head>
-<body><header><nav><a class="brand" href={base+'/'}>C++ / Trainer</a><a href={base+'/train/'}>Темы</a><a href={base+'/exams/'}>Контрольные</a><a href={base+'/statistics/'}>Прогресс</a></nav></header><main><slot/></main></body></html>
+<html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title}</title><script is:inline>
+try {
+  const theme=localStorage.getItem('cpp-trainer:theme');
+  if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;
+}catch{}
+</script></head>
+<body><header><nav><a class="brand" href={base+'/'}>C++ / Trainer</a><a href={base+'/train/'}>Темы</a><a href={base+'/exams/'}>Контрольные</a><a href={base+'/statistics/'}>Прогресс</a><label class="theme-control"><span class="sr-only">Цветовая тема</span><select id="theme-select" aria-label="Цветовая тема"><option value="system">Авто</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label></nav></header><main><slot/></main><script is:inline>
+const themeSelect=document.getElementById('theme-select');
+if(themeSelect){
+  themeSelect.value=document.documentElement.dataset.theme||'system';
+  themeSelect.addEventListener('change',()=>{
+    const theme=themeSelect.value;
+    if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;
+    else delete document.documentElement.dataset.theme;
+    try{localStorage.setItem('cpp-trainer:theme',theme);}catch{}
+  });
+}
+</script></body></html>
