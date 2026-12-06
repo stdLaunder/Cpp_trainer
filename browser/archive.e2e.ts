@@ -35,8 +35,13 @@ test('2024 exam keeps drafts and accepts alternate output only after submission'
  await page.getByLabel('Обоснование',{exact:true}).fill('Порядок вызовов не задан, сумма равна 7.');
  await expect(page.getByText('Допустимый вывод 6')).toHaveCount(0);
  await expect(page.getByRole('button',{name:/Подсказка/})).toHaveCount(0);
+ // Check the persisted draft independently of the accessible label.
+ await expect.poll(()=>page.evaluate(()=>{
+   const raw=localStorage.getItem('cpp-trainer:v1:session:exam:exam-2024-1');
+   return raw?JSON.parse(raw).responses['e2024-v1-01']?.explanation:null;
+ })).toBe('Порядок вызовов не задан, сумма равна 7.');
  await page.reload();
- await expect(page.locator('textarea.stdout')).toHaveValue('3217');
+ await expect(page.getByLabel('Вывод программы',{exact:true})).toHaveValue('3217');
  await expect(page.getByLabel('Обоснование',{exact:true})).toHaveValue('Порядок вызовов не задан, сумма равна 7.');
  await page.getByRole('button',{name:'Далее →',exact:true}).click();
  await page.getByRole('radio',{name:/UB/}).check();

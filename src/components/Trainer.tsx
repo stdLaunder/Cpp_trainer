@@ -166,10 +166,10 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
             <input type="radio" name="verdict" checked={response?.verdict===v} onChange={()=>edit({verdict:v})}/>
             <strong>{v}</strong><span>{labels[v]}</span><kbd>{i+1}</kbd>
           </label>)}
-          {response?.verdict==='OK'&&<label className="answer-field">Вывод программы
-            <textarea className="stdout" spellCheck={false} value={response.stdout} onChange={e=>edit({stdout:e.target.value})} placeholder="Пустое поле = пустой вывод"/>
-          </label>}
-          {response?.verdict==='OK'&&p.answer.requireExplanation&&<label className="answer-field">Обоснование<textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})}/></label>}
+          {response?.verdict==='OK'&&<div className="answer-field"><label htmlFor="answer-stdout">Вывод программы</label>
+            <textarea id="answer-stdout" className="stdout" spellCheck={false} value={response.stdout} onChange={e=>edit({stdout:e.target.value})} placeholder="Пустое поле = пустой вывод"/>
+          </div>}
+          {response?.verdict==='OK'&&p.answer.requireExplanation&&<div className="answer-field"><label htmlFor="answer-explanation">Обоснование</label><textarea id="answer-explanation" value={response.explanation} onChange={e=>edit({explanation:e.target.value})}/></div>}
           {response&&response.verdict!=='OK'&&<>
             <div className="answer-field">Строка ошибки ({response.verdict}) <small>(необязательно)</small>
               <p className="line-selection">{line?'Строка '+line:'Не выбрана'}
@@ -189,9 +189,9 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
                 {reasonsFor(response.verdict).map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
               </select>
               <small>Если подходящей причины нет, переключись на свободное обоснование.</small>
-            </label>:<label className="answer-field">Обоснование
-              <textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})} placeholder={response.verdict==='UB'?'Почему поведение неопределённое?':response.verdict==='CE'?'Почему программа не компилируется?':'Почему программа аварийно завершается?'}/>
-            </label>}
+            </label>:<div className="answer-field"><label htmlFor="answer-explanation">Обоснование</label>
+              <textarea id="answer-explanation" value={response.explanation} onChange={e=>edit({explanation:e.target.value})} placeholder={response.verdict==='UB'?'Почему поведение неопределённое?':response.verdict==='CE'?'Почему программа не компилируется?':'Почему программа аварийно завершается?'}/>
+            </div>}
           </>}
         </fieldset>
         {!exam&&!visible&&<>
