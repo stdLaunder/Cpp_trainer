@@ -16,5 +16,6 @@
     "requireExplanation": true
   },
   "hints": [],
-  "explanation": "m->print виртуален и вызывает Son::print; Granny::print не виртуален. static_cast<Son*>(m) допустим для данного объекта, delete через Son* корректен. Для удаления непосредственно через Mom* надо добавить virtual ~Granny() = default; виртуальность наследуется. Также ключ принимает virtual ~Mom() = default. Без исправления delete m был бы UB."
+  "explanation": "m->print виртуален и вызывает Son::print; Granny::print не виртуален. static_cast<Son*>(m) допустим для данного объекта, delete через Son* корректен. Для удаления непосредственно через Mom* надо добавить virtual ~Granny() = default; виртуальность наследуется. Также ключ принимает virtual ~Mom() = default. Без исправления delete m был бы UB.",
+  "trainingPrompt": "Определите поведение исходной программы. Дополнительно предложите изменение класса Granny, позволяющее корректно заменить последнюю строку удаления на delete m."
 }

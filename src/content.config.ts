@@ -5,7 +5,7 @@ const error = <V extends 'UB'|'CE'|'RE'>(verdict:V) => z.object({verdict:z.liter
 const ok = z.object({verdict:z.literal('OK'),stdout:z.string(),stdoutAlternatives:z.array(z.string()).min(1).optional(),requireExplanation:z.boolean().optional()});
 const problems = defineCollection({
  loader: glob({ pattern: '**/*.yaml', base: './src/data/problems' }),
- schema: z.object({ id, title: z.string(), topic: id, tags: z.array(z.string()).default([]), difficulty: z.number().int().min(1).max(5), standard: z.enum(['cpp17','cpp20','cpp23']), code: z.string().min(1), prompt:z.string().optional(), answer: z.discriminatedUnion('verdict',[ok,error('UB'),error('CE'),error('RE')]), hints:z.array(z.string()).default([]), explanation:z.string().min(1) }).superRefine((p,ctx)=>{
+ schema: z.object({ id, title: z.string(), topic: id, tags: z.array(z.string()).default([]), difficulty: z.number().int().min(1).max(5), standard: z.enum(['cpp17','cpp20','cpp23']), code: z.string().min(1), prompt:z.string().optional(), trainingPrompt:z.string().min(1).optional(), answer: z.discriminatedUnion('verdict',[ok,error('UB'),error('CE'),error('RE')]), hints:z.array(z.string()).default([]), explanation:z.string().min(1) }).superRefine((p,ctx)=>{
   if(p.answer.verdict!=='OK'&&p.answer.acceptedVerdicts&&(p.answer.verdict==='CE'||p.answer.acceptedVerdicts.includes(p.answer.verdict)))ctx.addIssue({code:z.ZodIssueCode.custom,path:['answer','acceptedVerdicts'],message:'Only an alternate UB/RE classification is allowed'});
   if(p.answer.verdict!=='OK'&&p.answer.lines){
     const count=p.code.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n').length;

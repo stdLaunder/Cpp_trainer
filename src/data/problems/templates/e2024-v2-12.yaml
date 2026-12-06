@@ -23,5 +23,6 @@
     ]
   },
   "hints": [],
-  "explanation": "Первый аргумент std::conditional — bool, а std::is_class<T> является типом. Нужен std::is_class_v<T>. Результат std::conditional — метафункция, требуется ::type (с typename) или std::conditional_t. Условие std::is_same<T,int> тоже является типом; нужно std::is_same_v<T,int>. Обычный if не исключает невыбранную ветвь из инстанцирования, поэтому нужен if constexpr. Исправленная сигнатура: void f(std::conditional_t<std::is_class_v<T>, T&, T> value), условие: if constexpr (std::is_same_v<T,int>). Следует явно подключить <string>. Тогда x передаётся по значению, str по ссылке, вывод 5 abcdef."
+  "explanation": "Первый аргумент std::conditional — bool, а std::is_class<T> является типом. Нужен std::is_class_v<T>. Результат std::conditional — метафункция, требуется ::type (с typename) или std::conditional_t. Условие std::is_same<T,int> тоже является типом; нужно std::is_same_v<T,int>. Обычный if не исключает невыбранную ветвь из инстанцирования, поэтому нужен if constexpr. Исправленная сигнатура: void f(std::conditional_t<std::is_class_v<T>, T&, T> value), условие: if constexpr (std::is_same_v<T,int>). Следует явно подключить <string>. Тогда x передаётся по значению, str по ссылке, вывод 5 abcdef.",
+  "trainingPrompt": "Определите поведение исходной программы. По задумке функция f должна принимать string по ссылке, int по значению. Если код не соответствует задумке, предложите исправления."
 }

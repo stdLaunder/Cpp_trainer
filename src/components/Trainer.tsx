@@ -5,6 +5,7 @@ import { check } from '../engine/checker';
 import { saveAttempt } from '../engine/storage';
 import { canSubmit, nextIndex, taskStatus, type TaskStatus } from '../engine/navigation';
 import CodeViewer from './CodeViewer';
+import {problemPrompt} from '../engine/prompt';
 import ExamResults from './ExamResults';
 import {topics} from '../engine/topics';
 import AnswerFeedback from './AnswerFeedback';
@@ -28,9 +29,9 @@ const initial = ():State => ({
   index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{},
 });
 
-interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean }
+interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean }
 
-export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false}:Props) {
+export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false,hideTopic=false}:Props) {
   const key='cpp-trainer:v1:session:'+sessionKey;
   const [s,setS]=useState<State>(initial);
   const [ready,setReady]=useState(false);
@@ -127,6 +128,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     <button onClick={()=>{finishing.current=false;setNow(Date.now());setS({...initial(),deadline:Date.now()+exam.duration*60000});}}>Начать</button>
   </section>;
 
+  const displayedPrompt=problemPrompt(p,!!exam||archiveReview);
   const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished,s.reviews[q.id]));
   const completed=exam&&!s.finished?statuses.filter(v=>v==='saved').length:statuses.filter(v=>v==='correct'||v==='incorrect'||v==='review').length;
   const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
@@ -137,7 +139,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     <div className="trainer-heading">
       <div><p className="eyebrow">ЗАДАЧА {s.index+1} / {problems.length}</p>
         <h2>{exam&&!s.finished?'Исходный код':p.title}</h2>
-        {(!exam||s.finished)&&<small className="review-note">{topics[p.topic as keyof typeof topics]??p.topic}</small>}
+        {(!exam||s.finished)&&(!hideTopic||visible)&&<small data-testid="problem-topic" className="review-note">{topics[p.topic as keyof typeof topics]??p.topic}</small>}
       </div>
       {exam&&!s.finished?<strong className="timer" aria-label="Оставшееся время">{time}</strong>
         :<span className="difficulty" aria-label={'Сложность '+p.difficulty+' из 5'}>{'★'.repeat(p.difficulty)}{'☆'.repeat(5-p.difficulty)}</span>}
@@ -158,7 +160,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
       {(exam&&!s.finished?['untouched','saved','skipped']:['untouched','draft','correct','incorrect','review','skipped']).map(v=>
         <span key={v} className={'status-'+v}><i className="status-dot"/>{statusLabels[v as TaskStatus]}</span>)}
     </div>
-    {p.prompt&&<p className="panel" style={{whiteSpace:"pre-wrap"}}>{p.prompt}</p>}
+    {displayedPrompt&&<p data-testid="problem-prompt" className="panel" style={{whiteSpace:"pre-wrap"}}>{displayedPrompt}</p>}
     <div className="workspace">
       <CodeViewer lines={highlighted[s.index]??[]} standard={p.standard}
         selectable={active&&!visible&&!!response&&response.verdict!=='OK'}
