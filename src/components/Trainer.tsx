@@ -5,6 +5,7 @@ import { check } from '../engine/checker';
 import { saveAttempt } from '../engine/storage';
 import { canSubmit, nextIndex, taskStatus, type TaskStatus } from '../engine/navigation';
 import CodeViewer from './CodeViewer';
+import {advanceAdaptive,completedCount,outcomeFor,restoreAdaptive,type AdaptiveState} from '../engine/adaptive';
 import {problemPrompt} from '../engine/prompt';
 import ExamResults from './ExamResults';
 import {topics} from '../engine/topics';
@@ -23,31 +24,41 @@ const statusLabels: Record<TaskStatus,string> = {
 
 type State = {
   index:number; responses:Record<string,Response>; submitted:string[];
-  finished:boolean; deadline:number|null; hints:Record<string,number>; skipped:string[]; reviews:Record<string,boolean>;
+  finished:boolean; deadline:number|null; hints:Record<string,number>; skipped:string[]; reviews:Record<string,boolean>; adaptive:AdaptiveState|null;
 };
 const initial = ():State => ({
-  index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{},
+  index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{}, adaptive:null,
 });
 
-interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean }
+interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean; adaptive?:boolean }
 
-export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false,hideTopic=false}:Props) {
+export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false,hideTopic=false,adaptive=false}:Props) {
   const key='cpp-trainer:v1:session:'+sessionKey;
   const [s,setS]=useState<State>(initial);
   const [ready,setReady]=useState(false);
   const [now,setNow]=useState(0);
   const finishing=useRef(false);
   useEffect(()=>{
+    let restored=initial();
     try{
       const raw=localStorage.getItem(key);
       if(raw){
         const stored=JSON.parse(raw) as Partial<State>;
         if(typeof stored.index==='number'&&stored.index>=0&&stored.index<problems.length)
-          setS({...initial(),...stored});
+          restored={...restored,...stored};
+        else if(adaptive&&stored.adaptive)
+          restored={...restored,...stored,index:0};
       }
     }catch{}
+    if(adaptive){
+      const previousId=restored.adaptive?.currentId;
+      restored.adaptive=restoreAdaptive(restored.adaptive,problems,Math.random());
+      if(previousId!==restored.adaptive?.currentId)
+        restored={...initial(),adaptive:restored.adaptive};
+    }
+    setS(restored);
     setReady(true);setNow(Date.now());
-  },[key,problems.length]);
+  },[key,problems.length,adaptive]);
   useEffect(()=>{
     if(ready)try{localStorage.setItem(key,JSON.stringify(s));}catch{}
   },[s,ready,key]);
@@ -57,7 +68,8 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     tick();const id=setInterval(tick,1000);return()=>clearInterval(id);
   },[exam,s.deadline,s.finished]);
 
-  const p=problems[s.index]??problems[0];
+  const problemIndex=adaptive?Math.max(0,problems.findIndex(q=>q.id===s.adaptive?.currentId)):s.index;
+  const p=problems[problemIndex]??problems[0];
   const response=p?s.responses[p.id]:undefined;
   const line=selectedLine(response);
   const visible=s.finished||(!exam&&!!p&&s.submitted.includes(p.id));
@@ -92,6 +104,15 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     if(!p||!response||!submitEnabled)return;
     saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now()});
     setS(old=>({...old,submitted:[...old.submitted,p.id],skipped:old.skipped.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}));
+  }
+  function advance(){
+    if(!adaptive||!active||!s.adaptive||!p)return;
+    const outcome=outcomeFor(taskStatus(p,response,visible,false,false,false,s.reviews[p.id]));
+    const random=Math.random();
+    setS(old=>{
+      if(!old.adaptive||old.adaptive.currentId!==s.adaptive?.currentId||completedCount(old.adaptive)!==completedCount(s.adaptive!))return old;
+      return {...initial(),adaptive:advanceAdaptive(old.adaptive,problems,outcome,random)};
+    });
   }
   function go(index:number){
     setS(old=>({...old,index:Math.max(0,Math.min(index,problems.length-1))}));
@@ -134,16 +155,18 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
   const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
   return <section className="trainer">
+    {adaptive&&s.adaptive&&<div className="adaptive-summary" aria-label="Прогресс адаптивной тренировки"><span>Пройдено: <strong data-testid="adaptive-completed">{completedCount(s.adaptive)}</strong></span><span>Верно: <strong>{s.adaptive.counts.correct}</strong></span><span>Ошибки: <strong>{s.adaptive.counts.incorrect}</strong></span><span>Без самооценки: <strong>{s.adaptive.counts.review}</strong></span><span>Пропущено: <strong>{s.adaptive.counts.skipped}</strong></span></div>}
     {archiveReview&&<p className="review-note">Режим разбора · без таймера · проверка после каждой задачи</p>}
     {exam&&s.finished&&<ExamResults exam={exam} problems={problems} responses={s.responses} reviews={s.reviews} onNavigate={go}/>}
     <div className="trainer-heading">
-      <div><p className="eyebrow">ЗАДАЧА {s.index+1} / {problems.length}</p>
-        <h2>{exam&&!s.finished?'Исходный код':p.title}</h2>
-        {(!exam||s.finished)&&(!hideTopic||visible)&&<small data-testid="problem-topic" className="review-note">{topics[p.topic as keyof typeof topics]??p.topic}</small>}
+      <div><p className="eyebrow">{adaptive&&s.adaptive?'ЗАДАЧА '+(completedCount(s.adaptive)+1):'ЗАДАЧА '+(s.index+1)+' / '+problems.length}</p>
+        <h2>{(exam&&!s.finished||adaptive&&!visible)?'Исходный код':p.title}</h2>
+        {(!exam||s.finished)&&(!(hideTopic||adaptive)||visible)&&<small data-testid="problem-topic" className="review-note">{topics[p.topic as keyof typeof topics]??p.topic}</small>}
       </div>
       {exam&&!s.finished?<strong className="timer" aria-label="Оставшееся время">{time}</strong>
         :<span className="difficulty" aria-label={'Сложность '+p.difficulty+' из 5'}>{'★'.repeat(p.difficulty)}{'☆'.repeat(5-p.difficulty)}</span>}
     </div>
+    {!adaptive&&<>
     <div className="progress-track" role="progressbar" aria-label="Прогресс" aria-valuenow={completed} aria-valuemax={problems.length} aria-valuemin={0}>
       <div style={{width:100*completed/problems.length+'%'}}/>
     </div>
@@ -160,9 +183,10 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
       {(exam&&!s.finished?['untouched','saved','skipped']:['untouched','draft','correct','incorrect','review','skipped']).map(v=>
         <span key={v} className={'status-'+v}><i className="status-dot"/>{statusLabels[v as TaskStatus]}</span>)}
     </div>
+    </>}
     {displayedPrompt&&<p data-testid="problem-prompt" className="panel" style={{whiteSpace:"pre-wrap"}}>{displayedPrompt}</p>}
     <div className="workspace">
-      <CodeViewer lines={highlighted[s.index]??[]} standard={p.standard}
+      <CodeViewer lines={highlighted[problemIndex]??[]} standard={p.standard}
         selectable={active&&!visible&&!!response&&response.verdict!=='OK'}
         selected={line}
         onSelect={n=>edit(response?.verdict==='UB'?{ubLine:n}:{errorLine:n})}
@@ -214,11 +238,13 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
         </>}
         {visible&&<AnswerFeedback problem={p} response={response} result={result}
           review={s.reviews[p.id]} onReview={value=>setS(old=>({...old,reviews:{...old.reviews,[p.id]:value}}))}
-          onRetry={exam?undefined:()=>setS(old=>({...old,submitted:old.submitted.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}))}/>}
+          onRetry={exam||adaptive?undefined:()=>setS(old=>({...old,submitted:old.submitted.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}))}/>}
 
       </article>
     </div>
-    <div className="trainer-footer">
+    {adaptive?<div className="trainer-footer adaptive-footer">
+      {!visible?<button className="secondary" onClick={advance}>Пропустить</button>:<button onClick={advance}>Следующая задача →</button>}
+    </div>:<div className="trainer-footer">
       <button className="secondary" disabled={s.index===0} onClick={()=>go(s.index-1)}>← Назад</button>
       <div className="footer-actions">
         {active&&!visible&&<button className="secondary" onClick={skip}>Пропустить</button>}
@@ -228,6 +254,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
         {archiveReview&&<button className="secondary" onClick={()=>{if(window.confirm('Сбросить текущий разбор?'))reset();}}>Начать разбор заново</button>}
       </div>
     </div>
+    }
     {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>{const r=s.responses[q.id];return !!r&&check(q.answer,r,{allowGuided:false}).verdictCorrect;}).length}/{problems.length}. Свободные обоснования оцениваются самостоятельно.</p>}
   </section>;
 }

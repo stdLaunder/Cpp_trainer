@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Trainer from '../../components/Trainer';
+import {highlight} from '../../engine/highlight';
+import {catalog} from '../../engine/catalog';
+const {problems}=await catalog();
+const highlighted=await Promise.all(problems.map(p=>highlight(p.code)));
+---
+<Base title="Адаптивная тренировка"><h1>Адаптивная тренировка</h1><p>Решай случайные задачи по одной. Ошибки повышают частоту задач из соответствующей темы, правильные ответы постепенно снижают её. Можно продолжать сколько угодно.</p><Trainer client:load problems={problems} highlighted={highlighted} sessionKey="adaptive" adaptive={true} hideTopic={true}/></Base>
