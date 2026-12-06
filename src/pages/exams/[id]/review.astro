@@ -1,0 +1,11 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Trainer from '../../../components/Trainer';
+import {highlight} from '../../../engine/highlight';
+import {catalog} from '../../../engine/catalog';
+export async function getStaticPaths(){const {problems,exams}=await catalog();return exams.map(exam=>({params:{id:exam.id},props:{exam,problems:exam.problems.map(ref=>problems.find(p=>p.id===ref.id)!)}}));}
+const {exam,problems}=Astro.props;
+const highlighted=await Promise.all(problems.map(p=>highlight(p.code)));
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<Base title={'Разбор · '+exam.title}><h1>{exam.title}</h1><p><a class="mode-link" href={base+'/exams/'+exam.id+'/'}>Перейти в режим контрольной →</a></p><Trainer client:load problems={problems} highlighted={highlighted} sessionKey={'review:'+exam.id} archiveReview={true}/></Base>

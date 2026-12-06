@@ -4,4 +4,4 @@ import {catalog} from '../../engine/catalog';
 const {exams}=await catalog();
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
-<Base><h1>Архив контрольных</h1>{exams.length===0?<p>Варианты пока не добавлены.</p>:<div class="cards">{exams.map(e=><a class="panel" href={base+'/exams/'+e.id+'/'}><h2>{e.title}</h2><p>{e.problems.length} задач · {e.duration} мин</p></a>)}</div>}</Base>
+<Base><h1>Архив контрольных</h1><p>Выбери экзамен с таймером или разбор с проверкой каждой задачи. Прогресс режимов независим.</p>{exams.length===0?<p>Варианты пока не добавлены.</p>:<div class="cards">{exams.map(e=><article class="panel exam-card"><a href={base+'/exams/'+e.id+'/'}><h2>{e.title}</h2><p>{e.problems.length} задач · {e.duration} мин · {e.problems.reduce((sum,p)=>sum+p.points,0)} баллов</p></a><div class="exam-mode-actions"><a class="mode-button" href={base+'/exams/'+e.id+'/'} aria-label={'Контрольная '+e.title}>Контрольная</a><a class="mode-button secondary" href={base+'/exams/'+e.id+'/review/'} aria-label={'Разбор '+e.title}>Разбор</a></div></article>)}</div>}</Base>

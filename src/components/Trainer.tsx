@@ -5,6 +5,8 @@ import { check } from '../engine/checker';
 import { saveAttempt } from '../engine/storage';
 import { canSubmit, nextIndex, taskStatus, type TaskStatus } from '../engine/navigation';
 import CodeViewer from './CodeViewer';
+import ExamResults from './ExamResults';
+import {topics} from '../engine/topics';
 import AnswerFeedback from './AnswerFeedback';
 import { selectedLine } from '../engine/types';
 import { reasonsFor } from '../engine/reasons';
@@ -26,9 +28,9 @@ const initial = ():State => ({
   index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{},
 });
 
-interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam }
+interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean }
 
-export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
+export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false}:Props) {
   const key='cpp-trainer:v1:session:'+sessionKey;
   const [s,setS]=useState<State>(initial);
   const [ready,setReady]=useState(false);
@@ -60,7 +62,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
   const visible=s.finished||(!exam&&!!p&&s.submitted.includes(p.id));
   const result=p&&response&&visible?check(p.answer,response,{allowGuided:!exam}):null;
   const hint=p?s.hints[p.id]??0:0;
-  const active=ready&&!!p&&(!exam||!!s.deadline)&&!s.finished;
+  const active=ready&&!!p&&(!exam||!!s.deadline&&now<s.deadline)&&!s.finished;
   const submitEnabled=active&&!exam&&!visible&&canSubmit(response,p?.answer.requireExplanation);
 
   function finish(){
@@ -78,6 +80,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
 
   function edit(patch:Partial<Response>){
     if(!p||!active||visible)return;
+    if(exam&&s.deadline&&Date.now()>=s.deadline){finish();return;}
     setS(old=>({...old,responses:{...old.responses,[p.id]:{
       ...(old.responses[p.id]??{verdict:'OK' as const,stdout:'',explanation:''}),
       ...(patch.verdict&&patch.verdict!==old.responses[p.id]?.verdict?{ubLine:undefined,errorLine:undefined,reasonId:undefined,explanation:''}:{}),
@@ -118,7 +121,9 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
   if(!problems.length)return <p className="panel">В этом разделе пока нет задач.</p>;
   if(!ready)return <p>Загрузка…</p>;
   if(exam&&!s.deadline&&!s.finished)return <section className="panel">
-    <p>{exam.duration} минут · {problems.length} задач. Ответы после сдачи.</p>
+    <h2>Режим контрольной</h2>
+    <p>{exam.duration} минут · {problems.length} задач · максимум {exam.problems.reduce((sum,q)=>sum+q.points,0)} баллов. Ответы и разбор после сдачи.</p>
+    <p className="review-note">Баллы тренировочные; развёрнутые ответы оцениваются самостоятельно. Таймер не останавливается при закрытии страницы.</p>
     <button onClick={()=>{finishing.current=false;setNow(Date.now());setS({...initial(),deadline:Date.now()+exam.duration*60000});}}>Начать</button>
   </section>;
 
@@ -127,9 +132,12 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
   const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
   const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
   return <section className="trainer">
+    {archiveReview&&<p className="review-note">Режим разбора · без таймера · проверка после каждой задачи</p>}
+    {exam&&s.finished&&<ExamResults exam={exam} problems={problems} responses={s.responses} reviews={s.reviews} onNavigate={go}/>}
     <div className="trainer-heading">
       <div><p className="eyebrow">ЗАДАЧА {s.index+1} / {problems.length}</p>
         <h2>{exam&&!s.finished?'Исходный код':p.title}</h2>
+        {(!exam||s.finished)&&<small className="review-note">{topics[p.topic as keyof typeof topics]??p.topic}</small>}
       </div>
       {exam&&!s.finished?<strong className="timer" aria-label="Оставшееся время">{time}</strong>
         :<span className="difficulty" aria-label={'Сложность '+p.difficulty+' из 5'}>{'★'.repeat(p.difficulty)}{'☆'.repeat(5-p.difficulty)}</span>}
@@ -160,7 +168,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
         errorVerdict={response?.verdict==='OK'?undefined:response?.verdict}/>
       <article className="panel answer-panel">
         <h2>Как отработает программа?</h2>
-        <fieldset disabled={visible}>
+        <fieldset disabled={visible||!active}>
           <legend className="sr-only">Классификация</legend>
           {verdicts.map((v,i)=><label className={'verdict-option'+(response?.verdict===v?' selected-verdict':'')} key={v}>
             <input type="radio" name="verdict" checked={response?.verdict===v} onChange={()=>edit({verdict:v})}/>
@@ -214,7 +222,8 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
         {active&&!visible&&<button className="secondary" onClick={skip}>Пропустить</button>}
         <button disabled={s.index===problems.length-1} onClick={()=>go(s.index+1)}>Далее →</button>
         {exam&&!s.finished&&<button onClick={()=>{if(window.confirm('Завершить контрольную?'))finish();}}>Сдать</button>}
-        {exam&&s.finished&&<button onClick={reset}>Начать заново</button>}
+        {exam&&s.finished&&<button onClick={()=>{if(window.confirm('Начать новый вариант? Текущий результат будет сброшен.'))reset();}}>Начать заново</button>}
+        {archiveReview&&<button className="secondary" onClick={()=>{if(window.confirm('Сбросить текущий разбор?'))reset();}}>Начать разбор заново</button>}
       </div>
     </div>
     {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>{const r=s.responses[q.id];return !!r&&check(q.answer,r,{allowGuided:false}).verdictCorrect;}).length}/{problems.length}. Свободные обоснования оцениваются самостоятельно.</p>}

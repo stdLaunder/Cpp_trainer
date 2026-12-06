@@ -7,7 +7,10 @@ export function taskStatus(problem:Problem,response:Response|undefined,submitted
   if(response&&(submitted||finished)){
     const r=check(problem.answer,response,{allowGuided:!exam});
     if(!r.verdictCorrect||r.detailsCorrect===false)return 'incorrect';
-    return r.detailsCorrect===null?(review===undefined?'review':review?'correct':'incorrect'):'correct';
+    if(r.detailsCorrect!==null)return 'correct';
+    const hasExplanation=!!(response.explanation.trim()||(!exam&&response.reasonMode==='guided'&&response.reasonId));
+    if(!hasExplanation)return 'incorrect';
+    return review===undefined?'review':review?'correct':'incorrect';
   }
   if(skipped)return 'skipped';
   return response?'draft':'untouched';
