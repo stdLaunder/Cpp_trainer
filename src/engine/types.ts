@@ -1,10 +1,10 @@
 export type Verdict = 'OK' | 'UB' | 'CE' | 'RE';
+export type ErrorVerdict = Exclude<Verdict,'OK'>;
 export type Answer =
   | {verdict:'OK'; stdout:string; stdoutAlternatives?:string[]}
-  | {verdict:'UB'; reason:string; lines?:number[]; reasonAliases?:string[]}
-  | {verdict:'CE'|'RE'; reason:string};
+  | {verdict:ErrorVerdict; reason:string; lines?:number[]; reasonAliases?:string[]};
 export interface Problem { id:string; title:string; topic:string; tags:string[]; difficulty:number; standard:string; code:string; answer:Answer; hints:string[]; explanation:string }
-export interface Response { verdict:Verdict; stdout:string; explanation:string; ubLine?:number; reasonMode?:'free'|'guided'; reasonId?:string }
+export interface Response { verdict:Verdict; stdout:string; explanation:string; ubLine?:number; errorLine?:number; reasonMode?:'free'|'guided'; reasonId?:string }
 export interface Result {
   verdictCorrect:boolean;
   detailsCorrect:boolean|null;
@@ -13,3 +13,7 @@ export interface Result {
   reasonCorrect?:boolean|null;
 }
 export interface Exam {id:string;title:string;year:number;variant:number;duration:number;problems:{id:string;points:number}[]}
+
+export function selectedLine(response:Response|undefined):number|undefined {
+  return response?.verdict==='UB'?response.ubLine:response?.verdict==='OK'?undefined:response?.errorLine;
+}

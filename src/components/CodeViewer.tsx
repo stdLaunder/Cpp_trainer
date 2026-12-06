@@ -1,19 +1,22 @@
 import type { HighlightedCode } from '../engine/highlight';
 
+import type {ErrorVerdict} from '../engine/types';
+
 interface Props {
   lines: HighlightedCode;
   standard: string;
   selectable: boolean;
   selected?: number;
   accepted?: number[];
+  errorVerdict?:ErrorVerdict;
   onSelect: (line: number) => void;
 }
 
-export default function CodeViewer({lines,standard,selectable,selected,accepted,onSelect}:Props) {
+export default function CodeViewer({lines,standard,selectable,selected,accepted,errorVerdict,onSelect}:Props) {
   return <section className="code-viewer" aria-label="Исходный код">
     <div className="code-header"><strong>main.cpp</strong><span>{standard.toUpperCase().replace('CPP','C++')}</span></div>
-    {selectable && <p className="code-instruction">Нажми номер строки, чтобы указать место возникновения UB.</p>}
-    {accepted?.length ? <p className="code-instruction">Зелёным отмечены допустимые строки UB. Красным — ошибочно выбранная строка.</p>:null}
+    {selectable && <p className="code-instruction">Нажми номер строки, чтобы указать место ошибки{errorVerdict?' ('+errorVerdict+')':''}.</p>}
+    {accepted?.length ? <p className="code-instruction">Зелёным отмечены допустимые строки ошибки. Красным — ошибочно выбранная строка.</p>:null}
     <div className="code-scroll">
       <div className="code-lines">
         {lines.map((tokens,i)=>{

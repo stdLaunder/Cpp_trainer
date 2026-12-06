@@ -7,16 +7,17 @@ function CheckRow({label,value}:{label:string;value:boolean|null|undefined}){
 }
 export default function AnswerFeedback({problem,response,result,review,onReview,onRetry}:Props){
  const answer=problem.answer;
- const manual=result?.verdictCorrect===true&&answer.verdict==='UB'&&result.reasonCorrect==null;
+ const manual=result?.verdictCorrect===true&&answer.verdict!=='OK'&&result.reasonCorrect==null;
+ const canReview=!!(response?.explanation.trim()||(response?.reasonMode==='guided'&&response.reasonId));
  const heading=!response?'Нет ответа':!result?.verdictCorrect?'Неверная классификация':result.detailsCorrect===false?'Есть ошибки в деталях':result.detailsCorrect===null?'Требуется самопроверка':'Верно';
  return <div className={'feedback '+(!result?.verdictCorrect||result.detailsCorrect===false?'feedback-bad':result.detailsCorrect===null?'feedback-review':'feedback-good')}>
   <h3 role="status">{heading}</h3>
   {result&&<ul className="check-list">
     <CheckRow label="Классификация" value={result.verdictCorrect}/>
     {result.verdictCorrect&&answer.verdict==='OK'&&<CheckRow label="Вывод" value={result.outputCorrect}/>}
-    {result.verdictCorrect&&answer.verdict==='UB'&&<>
-      <CheckRow label="Строка UB" value={result.lineCorrect}/>
-      <CheckRow label="Причина UB" value={result.reasonCorrect}/>
+    {result.verdictCorrect&&answer.verdict!=='OK'&&<>
+      <CheckRow label={'Строка '+answer.verdict} value={result.lineCorrect}/>
+      <CheckRow label={'Причина '+answer.verdict} value={result.reasonCorrect}/>
     </>}
   </ul>}
   <p>Ответ: <strong>{answer.verdict}</strong></p>
@@ -24,12 +25,13 @@ export default function AnswerFeedback({problem,response,result,review,onReview,
     {acceptedOutputs(answer).length>1&&<small>Допустимый вывод {i+1}</small>}
     <pre>{out===''?'(пустой вывод)':out}</pre>
   </div>)}
-  {answer.verdict==='UB'&&<>
+  {answer.verdict!=='OK'&&<>
     {answer.lines?.length&&<p>Допустимые строки: <strong>{answer.lines.join(', ')}</strong></p>}
-    <p>Причина: <strong>{[answer.reason,...(answer.reasonAliases??[])].map(reasonLabel).join(' / ')}</strong></p>
+    <p>Причина: <strong>{[answer.reason,...(answer.reasonAliases??[])].map(id=>reasonLabel(id,answer.verdict)).join(' / ')}</strong></p>
   </>}
   <p className="explanation">{problem.explanation}</p>
-  {manual&&<section className="manual-review">
+  {manual&&!canReview&&<p className="review-note">Обоснование не предоставлено.</p>}
+  {manual&&canReview&&<section className="manual-review">
     <strong>Самопроверка обоснования</strong>
     <p>Сравни свой ответ с разбором. Свободный текст не оценивается автоматически.</p>
     <div className="review-actions">
