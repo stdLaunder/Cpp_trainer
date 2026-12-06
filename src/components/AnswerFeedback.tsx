@@ -8,6 +8,7 @@ function CheckRow({label,value}:{label:string;value:boolean|null|undefined}){
 export default function AnswerFeedback({problem,response,result,review,onReview,onRetry}:Props){
  const answer=problem.answer;
  const manual=result?.verdictCorrect===true&&answer.verdict==='UB'&&result.reasonCorrect==null;
+ const canReview=!!(response?.explanation.trim()||(response?.reasonMode==='guided'&&response.reasonId));
  const heading=!response?'Нет ответа':!result?.verdictCorrect?'Неверная классификация':result.detailsCorrect===false?'Есть ошибки в деталях':result.detailsCorrect===null?'Требуется самопроверка':'Верно';
  return <div className={'feedback '+(!result?.verdictCorrect||result.detailsCorrect===false?'feedback-bad':result.detailsCorrect===null?'feedback-review':'feedback-good')}>
   <h3 role="status">{heading}</h3>
@@ -29,7 +30,8 @@ export default function AnswerFeedback({problem,response,result,review,onReview,
     <p>Причина: <strong>{[answer.reason,...(answer.reasonAliases??[])].map(reasonLabel).join(' / ')}</strong></p>
   </>}
   <p className="explanation">{problem.explanation}</p>
-  {manual&&<section className="manual-review">
+  {manual&&!canReview&&<p className="review-note">Обоснование не предоставлено.</p>}
+  {manual&&canReview&&<section className="manual-review">
     <strong>Самопроверка обоснования</strong>
     <p>Сравни свой ответ с разбором. Свободный текст не оценивается автоматически.</p>
     <div className="review-actions">
