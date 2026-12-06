@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v1-3-2",
+  "title": "КР 2024, вариант 1, задача 3-2",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nvoid f(int**) {\n    std::cout << 1;\n}\n\nvoid f(int[5][5]) {\n    std::cout << 4;\n}\n\nint main() {\n    int a[5];\n    f(&a);\n    int* b = a;\n    f(&b);\n}\n",
+  "prompt": "Задача 3, пункт 2. Удалено второе определение f.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "41",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "После удаления второй функции остаются f(int**) и f(int[5][5]), последняя имеет тип параметра int(*)[5]. &a выбирает её (4), &b имеет тип int** (1)."
+}

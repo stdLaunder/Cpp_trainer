@@ -25,8 +25,17 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  archive:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_archive.py --compiler '${{ matrix.compiler }}'
   deploy:
-    needs: check
+    needs: [check, archive]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

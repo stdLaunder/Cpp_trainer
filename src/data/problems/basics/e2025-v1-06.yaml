@@ -1,0 +1,22 @@
+{
+  "id": "e2025-v1-06",
+  "title": "КР 2025, вариант 1, задача 6",
+  "topic": "basics",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nvoid foo(int x, int y = 0)\n{\n  std::cout << 1;\n}\nvoid foo(int x)\n{\n  std::cout << 2;\n}\n\nint main() {\n   foo(5);\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "ambiguous-overload",
+    "lines": [
+      13
+    ]
+  },
+  "hints": [],
+  "explanation": "Обе перегрузки применимы и одинаково хороши по переданному аргументу. Значение по умолчанию не даёт приоритета."
+}

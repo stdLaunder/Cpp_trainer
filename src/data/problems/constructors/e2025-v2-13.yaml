@@ -1,0 +1,22 @@
+{
+  "id": "e2025-v2-13",
+  "title": "КР 2025, вариант 2, задача 13",
+  "topic": "constructors",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct S {\n S() : x(2) {}\n\n static int GetX() {\n   return x;\n }\n\n private:\n  int x = 1;\n};\n\nint main() {\n  S s;\n  std::cout << s.GetX();\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "nonstatic-member",
+    "lines": [
+      7
+    ]
+  },
+  "hints": [],
+  "explanation": "Статический метод не имеет this и не может обратиться к нестатическому x без объекта. Вызов статического метода через s.GetX() разрешён."
+}

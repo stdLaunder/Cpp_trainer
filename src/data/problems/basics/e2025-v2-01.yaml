@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v2-01",
+  "title": "КР 2025, вариант 2, задача 1",
+  "topic": "basics",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nint foo() {\n   std::cout << 1;\n   return 1;\n}\n\nvoid bar(int i = foo()) {}\n\nint main() {\n   bar();\n   bar();\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "11"
+  },
+  "hints": [],
+  "explanation": "Аргумент по умолчанию вычисляется при каждом вызове bar без явного аргумента."
+}

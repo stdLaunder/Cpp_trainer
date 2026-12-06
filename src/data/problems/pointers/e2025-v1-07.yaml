@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v1-07",
+  "title": "КР 2025, вариант 1, задача 7",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nvoid f(int& a, const int& b) {\n  std::cout << b;\n  a = 1;\n  std::cout << b;\n}\n\nint main() {\n   int x = 0;\n   f(x,x);\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "01"
+  },
+  "hints": [],
+  "explanation": "Обе ссылки привязаны к x. const у b запрещает менять x через b, но не через a."
+}

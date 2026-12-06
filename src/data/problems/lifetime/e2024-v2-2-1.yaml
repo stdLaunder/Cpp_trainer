@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v2-2-1",
+  "title": "КР 2024, вариант 2, задача 2-1",
+  "topic": "lifetime",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "int& f() {\n    int* p = new int;\n    return *p;\n}\n\nint main() {\n    int& x = f();\n    delete &x;\n}\n",
+  "prompt": "Задача 2, пункт 1. Исходный код.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "Возвращается ссылка на динамический объект, чтения его значения нет. x — ссылка на тот же объект; delete &x получает указатель на результат new int. Программа корректна, вывода нет."
+}

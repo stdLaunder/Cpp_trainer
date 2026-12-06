@@ -13,6 +13,6 @@ export function taskStatus(problem:Problem,response:Response|undefined,submitted
   return response?'draft':'untouched';
 }
 export function nextIndex(index:number,length:number){return Math.min(index+1,Math.max(0,length-1));}
-export function canSubmit(response:Response|undefined){
-  return !!response&&(response.verdict==='OK'||(response.reasonMode==='guided'?!!response.reasonId&&isKnownReason(response.reasonId,response.verdict):!!response.explanation.trim()));
+export function canSubmit(response:Response|undefined,requireExplanation=false){
+  return !!response&&(requireExplanation?!!response.explanation.trim():(response.verdict==='OK'||(response.reasonMode==='guided'?!!response.reasonId&&isKnownReason(response.reasonId,response.verdict):!!response.explanation.trim())));
 }

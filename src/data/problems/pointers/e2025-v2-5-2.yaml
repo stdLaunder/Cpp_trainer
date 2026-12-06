@@ -1,0 +1,26 @@
+{
+  "id": "e2025-v2-5-2",
+  "title": "КР 2025, вариант 2, задача 5-2",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nvoid foo(int* const p) {\n  p++;\n}\n\nvoid joo(int& r) {\n  r += 1;\n}\n\nint main() {\n   const int y = 5;\n\n   const int* const p_y = &y; //// 1\n\n   foo(p_y);\n\n   std::cout << y << \" \" << *p_y << \"\\n\";\n}\n",
+  "prompt": "Задача 5, пункт 2. Раскомментирован const.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "const-violation",
+    "reasonAliases": [
+      "invalid-conversion"
+    ],
+    "lines": [
+      4,
+      16
+    ]
+  },
+  "hints": [],
+  "explanation": "p++ по-прежнему недопустимо; аргумент p_y теперь const int*, а foo требует int*. В ключе достаточно одной причины."
+}

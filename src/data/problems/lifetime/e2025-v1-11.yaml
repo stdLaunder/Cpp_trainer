@@ -1,0 +1,26 @@
+{
+  "id": "e2025-v1-11",
+  "title": "КР 2025, вариант 1, задача 11",
+  "topic": "lifetime",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "int main() {\n  int* arr = new int[10];\n  int* first = arr;\n  int* shifted = arr + 1;\n  delete[] shifted;\n  delete first;\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "UB",
+    "reason": "invalid-delete",
+    "acceptedVerdicts": [
+      "RE"
+    ],
+    "requireExplanation": true,
+    "lines": [
+      5
+    ]
+  },
+  "hints": [],
+  "explanation": "Первое UB: delete[] получает указатель на внутренний элемент, а не результат new[]. Независимо от этого delete first также не соответствует new[]. В ключе принимают UB и практический RE при верном объяснении; стандарт не гарантирует аварийного завершения."
+}

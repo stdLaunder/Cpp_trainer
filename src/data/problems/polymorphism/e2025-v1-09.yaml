@@ -1,0 +1,26 @@
+{
+  "id": "e2025-v1-09",
+  "title": "КР 2025, вариант 1, задача 9",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 3,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nclass Mother {\nprotected:\n   int* ptr = nullptr;\npublic:\n   Mother() {\n      ptr = new int[5];\n   }\n   ~Mother() {\n      delete[] ptr;\n   }\n};\n\nclass Son : public Mother {\npublic:\n   Son() {\n      ptr = new int[10];\n   }\n   ~Son() {\n      delete[] ptr;\n   }\n   int* ptr = nullptr;\n};\n\nint main() {\n  Mother* m = new Son();\n  delete m;\n  return 0;\n}\n",
+  "prompt": "Задача 9. 1) Определите результат при компиляции с -fsanitize=address. 2) Если код некорректен, объясните, как исправить его. Укажите оба ответа в обосновании.",
+  "answer": {
+    "verdict": "UB",
+    "reason": "nonvirtual-destructor",
+    "acceptedVerdicts": [
+      "RE"
+    ],
+    "requireExplanation": true,
+    "lines": [
+      28
+    ]
+  },
+  "hints": [],
+  "explanation": "По стандарту delete m имеет UB: динамический тип Son, статический Mother, деструктор базы не виртуальный. Ключ 2025 ожидает RE при -fsanitize=address и объяснение утечки. Санитайзер может обнаружить несовпадение размеров при delete или утечку; гарантии конкретной диагностики нет. В ключе сказано про массив из 5 int, однако это поле Mother, а скрывающее поле Son владеет массивом из 10 int. Исправление: virtual ~Mother(), тогда оба деструктора освобождают свои массивы. По архивному критерию RE также принимается с корректным объяснением."
+}

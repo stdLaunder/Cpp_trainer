@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v1-01",
+  "title": "КР 2025, вариант 1, задача 1",
+  "topic": "constructors",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nclass A {\npublic:\n   A() { std::cout << 'A'; }\n   ~A() { std::cout << \"~A\"; }\n};\n\nclass B {\npublic:\n   B() { std::cout << 'B'; }\n   ~B() { std::cout << \"~B\"; }\n   A a;\n};\n\nint main()\n{\n   B b;\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "AB~B~A"
+  },
+  "hints": [],
+  "explanation": "Сначала конструируется поле a, затем выполняется тело B(). При разрушении сначала тело ~B(), затем деструктор поля a."
+}

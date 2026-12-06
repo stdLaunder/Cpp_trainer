@@ -1,0 +1,22 @@
+{
+  "id": "e2025-v1-5-2",
+  "title": "КР 2025, вариант 1, задача 5-2",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nvoid foo(int* const p) {\n  *p += 1;\n}\n\nvoid joo(const int& r) { //// 1\n  r += 1;\n}\n\nint main() {\n   int x = 1;\n\n   int* /*const*/ px = &x; //// 2\n\n   foo(px);\n   joo(x);\n\n   std::cout << x << \" \" << *px << \"\\n\";\n}\n",
+  "prompt": "Задача 5, пункт 2. Раскомментирован const только в строке //// 1.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "const-violation",
+    "lines": [
+      8
+    ]
+  },
+  "hints": [],
+  "explanation": "r — ссылка на const int, изменение через неё запрещено."
+}

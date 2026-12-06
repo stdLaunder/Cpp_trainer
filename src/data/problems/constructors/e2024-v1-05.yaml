@@ -1,0 +1,27 @@
+{
+  "id": "e2024-v1-05",
+  "title": "КР 2024, вариант 1, задача 5",
+  "topic": "constructors",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x = 0;\n    int& r;\n    x = 1;\n\n    A(const int y) {\n        r = y;\n    }\n    ~A() {\n        r = x = 0;\n    }\n};\nint main() {\n    A a(5);\n    A aa = a;\n}\n",
+  "prompt": "Перечислите все ошибки компиляции и объясните каждую.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "syntax-error",
+    "requireExplanation": true,
+    "reasonAliases": [
+      "uninitialized-reference"
+    ],
+    "lines": [
+      6,
+      8
+    ]
+  },
+  "hints": [],
+  "explanation": "x = 1; в теле класса вне функции не является допустимым объявлением. Ссылочный член r должен быть инициализирован до тела конструктора: r=y — присваивание, не привязка. Неявный конструктор копирования ссылки допустим, он копирует привязку. Для корректного исправления нужна привязка к живому объекту (например, r(x)), а не к локальному параметру y."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v1-13",
+  "title": "КР 2025, вариант 1, задача 13",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nint x = 0;\n\nstruct S {\n  int& r = x;\n  S(int& y) {\n     r = y;\n  }\n};\n\nint main() {\n   int y = 1;\n   S s(y);\n   ++s.r;\n   std::cout << x << y << s.r;\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "212"
+  },
+  "hints": [],
+  "explanation": "r привязана к глобальному x при инициализации. r=y присваивает x значение 1, ++s.r меняет x на 2; y остаётся 1."
+}

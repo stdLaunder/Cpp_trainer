@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v1-10",
+  "title": "КР 2025, вариант 1, задача 10",
+  "topic": "templates",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\ntemplate <typename T>\nT Square(T a) {\n    std::cout << \"T: \";\n    return a * a;\n}\n\nint Square(int a) {\n    std::cout << \"int: \";\n    return a * a;\n}\n\nint main() {\n    std::cout << Square<int>(2) << '\\n';\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "T: 4\n"
+  },
+  "hints": [],
+  "explanation": "Явное указание аргумента шаблона исключает нешаблонную перегрузку. Шаблон выводит T: , затем main выводит 4."
+}

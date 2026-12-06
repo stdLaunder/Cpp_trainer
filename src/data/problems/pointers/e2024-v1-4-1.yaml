@@ -1,0 +1,23 @@
+{
+  "id": "e2024-v1-4-1",
+  "title": "КР 2024, вариант 1, задача 4-1",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint main() {\n    int x = 0;\n    const int y = 1;\n    const int* z = &x;\n    ++z;\n    int* t = const_cast<int*>(z);\n    ++x;\n    ++*t;\n    std::cout << x << y << *z << *t;\n}\n",
+  "prompt": "Задача 4, пункт 1. Исходный код.",
+  "answer": {
+    "verdict": "UB",
+    "reason": "out-of-bounds",
+    "requireExplanation": true,
+    "lines": [
+      10
+    ]
+  },
+  "hints": [],
+  "explanation": "++z создаёт допустимый указатель за концом объекта x. Но он не указывает на другой объект, даже если его адрес совпадёт с y. const_cast не меняет этого; разыменование для ++*t вызывает UB."
+}

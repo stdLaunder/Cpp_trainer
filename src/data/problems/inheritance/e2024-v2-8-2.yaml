@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v2-8-2",
+  "title": "КР 2024, вариант 2, задача 8-2",
+  "topic": "inheritance",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    A(int x) {\n        std::cout << \"A \" << x;\n    }\n    ~A() {\n        std::cout << \"~A \";\n    }\n};\n\nstruct Base {\n    A a{0};\n    Base(int x): a(x) {\n        std::cout << \"Base\";\n    }\n    ~Base() {\n        std::cout << \"~Base\";\n    }\n};\n\nstruct Derived: Base {\n    A b{0};\n    Derived(int x, int y): Base(x), b(y) {\n        std::cout << \"Derived\";\n    }\n    ~Derived() {\n        std::cout << \"~Derived\";\n    }\n};\n\nint main() {\n    Derived d(1, 2);\n}\n",
+  "prompt": "Задача 8, пункт 2. Раскомментирован Base(x), в списке инициализации.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "A 1BaseA 2Derived~Derived~A ~Base~A ",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "Base(x) сначала конструирует a (A 1), затем тело Base. b(y) выводит A 2, тело Derived — Derived. При разрушении обратный порядок: ~Derived, ~A для b, ~Base, ~A для a. Последний пробел существенен."
+}

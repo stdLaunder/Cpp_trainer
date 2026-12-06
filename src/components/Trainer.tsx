@@ -61,7 +61,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
   const result=p&&response&&visible?check(p.answer,response,{allowGuided:!exam}):null;
   const hint=p?s.hints[p.id]??0:0;
   const active=ready&&!!p&&(!exam||!!s.deadline)&&!s.finished;
-  const submitEnabled=active&&!exam&&!visible&&canSubmit(response);
+  const submitEnabled=active&&!exam&&!visible&&canSubmit(response,p?.answer.requireExplanation);
 
   function finish(){
     if(s.finished||finishing.current)return;
@@ -150,6 +150,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
       {(exam&&!s.finished?['untouched','saved','skipped']:['untouched','draft','correct','incorrect','review','skipped']).map(v=>
         <span key={v} className={'status-'+v}><i className="status-dot"/>{statusLabels[v as TaskStatus]}</span>)}
     </div>
+    {p.prompt&&<p className="panel" style={{whiteSpace:"pre-wrap"}}>{p.prompt}</p>}
     <div className="workspace">
       <CodeViewer lines={highlighted[s.index]??[]} standard={p.standard}
         selectable={active&&!visible&&!!response&&response.verdict!=='OK'}
@@ -168,20 +169,21 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
           {response?.verdict==='OK'&&<label className="answer-field">Вывод программы
             <textarea className="stdout" spellCheck={false} value={response.stdout} onChange={e=>edit({stdout:e.target.value})} placeholder="Пустое поле = пустой вывод"/>
           </label>}
+          {response?.verdict==='OK'&&p.answer.requireExplanation&&<label className="answer-field">Обоснование<textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})}/></label>}
           {response&&response.verdict!=='OK'&&<>
             <div className="answer-field">Строка ошибки ({response.verdict}) <small>(необязательно)</small>
               <p className="line-selection">{line?'Строка '+line:'Не выбрана'}
                 {line&&!visible&&<button type="button" className="secondary small-button" onClick={()=>edit({ubLine:undefined,errorLine:undefined})}>Сбросить</button>}
               </p>
             </div>
-            {!exam&&<div className="answer-field">
+            {!exam&&!p.answer.requireExplanation&&<div className="answer-field">
               <label htmlFor="reason-mode">Способ ответа</label>
               <select id="reason-mode" className="reason-select" value={response.reasonMode??'free'} onChange={e=>edit({reasonMode:e.target.value==='guided'?'guided':'free',reasonId:undefined})}>
                 <option value="free">Свободное обоснование</option>
                 <option value="guided">Выбрать причину (тренировка)</option>
               </select>
             </div>}
-            {!exam&&response.reasonMode==='guided'?<label className="answer-field">Причина {response.verdict}
+            {!exam&&!p.answer.requireExplanation&&response.reasonMode==='guided'?<label className="answer-field">Причина {response.verdict}
               <select className="reason-select" value={response.reasonId??''} onChange={e=>edit({reasonId:e.target.value||undefined})}>
                 <option value="">Выбери причину</option>
                 {reasonsFor(response.verdict).map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
@@ -215,6 +217,6 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
         {exam&&s.finished&&<button onClick={reset}>Начать заново</button>}
       </div>
     </div>
-    {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>s.responses[q.id]?.verdict===q.answer.verdict).length}/{problems.length}. Свободные обоснования оцениваются самостоятельно.</p>}
+    {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>{const r=s.responses[q.id];return !!r&&check(q.answer,r,{allowGuided:false}).verdictCorrect;}).length}/{problems.length}. Свободные обоснования оцениваются самостоятельно.</p>}
   </section>;
 }

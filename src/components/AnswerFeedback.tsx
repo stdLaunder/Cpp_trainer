@@ -7,7 +7,7 @@ function CheckRow({label,value}:{label:string;value:boolean|null|undefined}){
 }
 export default function AnswerFeedback({problem,response,result,review,onReview,onRetry}:Props){
  const answer=problem.answer;
- const manual=result?.verdictCorrect===true&&answer.verdict!=='OK'&&result.reasonCorrect==null;
+ const manual=result?.verdictCorrect===true&&(answer.verdict==='OK'?!!answer.requireExplanation&&result.outputCorrect===true:result.reasonCorrect==null);
  const canReview=!!(response?.explanation.trim()||(response?.reasonMode==='guided'&&response.reasonId));
  const heading=!response?'Нет ответа':!result?.verdictCorrect?'Неверная классификация':result.detailsCorrect===false?'Есть ошибки в деталях':result.detailsCorrect===null?'Требуется самопроверка':'Верно';
  return <div className={'feedback '+(!result?.verdictCorrect||result.detailsCorrect===false?'feedback-bad':result.detailsCorrect===null?'feedback-review':'feedback-good')}>
@@ -20,7 +20,7 @@ export default function AnswerFeedback({problem,response,result,review,onReview,
       <CheckRow label={'Причина '+answer.verdict} value={result.reasonCorrect}/>
     </>}
   </ul>}
-  <p>Ответ: <strong>{answer.verdict}</strong></p>
+  <p>Ответ: <strong>{answer.verdict}</strong>{answer.verdict!=='OK'&&answer.acceptedVerdicts?.length? ' (по архивным критериям также '+answer.acceptedVerdicts.join(', ')+')':''}</p>
   {answer.verdict==='OK'&&acceptedOutputs(answer).map((out,i)=><div key={i}>
     {acceptedOutputs(answer).length>1&&<small>Допустимый вывод {i+1}</small>}
     <pre>{out===''?'(пустой вывод)':out}</pre>

@@ -1,0 +1,25 @@
+{
+  "id": "e2025-v1-8-2",
+  "title": "КР 2025, вариант 1, задача 8-2",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct Base {\n   virtual void Foo() const {\n     std::cout << 1 << '\\n';\n   }\n};\n\nstruct Derived : public Base {\nprivate:\n   int Foo() const {\n      std::cout << 2 << '\\n';\n   }\n};\n\nint main() {\n  Derived d;\n  const Base& b = d;\n  b.Foo();\n}\n",
+  "prompt": "Задача 8, пункт 2. Раскомментирован virtual.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "return-type-mismatch",
+    "reasonAliases": [
+      "invalid-override"
+    ],
+    "lines": [
+      11
+    ]
+  },
+  "hints": [],
+  "explanation": "Derived::Foo переопределяет виртуальный Base::Foo независимо от private. Возвращаемые типы void и int несовместимы; ковариантность здесь неприменима. Отсутствие return само по себе не CE."
+}

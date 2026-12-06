@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v1-8-2",
+  "title": "КР 2024, вариант 1, задача 8-2",
+  "topic": "inheritance",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    A(int x) {\n        std::cout << \"A \" << x;\n    }\n    ~A() {\n        std::cout << \"~A \";\n    }\n};\n\nstruct Base {\n    A a{0};\n    Base(int x): a(x) {\n        std::cout << \"Base\";\n    }\n    ~Base() {\n        std::cout << \"~Base\";\n    }\n};\n\nstruct Derived: Base {\n    A b{0};\n    using Base::Base;\n    Derived(int x, int y): Base(x), b(y) {\n        std::cout << \"Derived\";\n    }\n    ~Derived() {\n        std::cout << \"~Derived\";\n    }\n};\n\nint main() {\n    Derived d(5);\n}\n",
+  "prompt": "Задача 8, пункт 2. Раскомментирован using Base::Base (именно это выделено в PDF).",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "A 5BaseA 0~Derived~A ~Base~A ",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "Наследуемый Base(int) инициализирует базу: A 5Base. Поле b получает default member initializer A{0}. Тело собственного Derived(int,int) не выполняется. При разрушении: ~Derived, ~A для b, ~Base, ~A для a. В исходнике после ~A есть пробел."
+}

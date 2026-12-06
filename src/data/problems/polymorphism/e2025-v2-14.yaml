@@ -1,0 +1,20 @@
+{
+  "id": "e2025-v2-14",
+  "title": "КР 2025, вариант 2, задача 14",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 3,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct Base {\n   virtual int f() = 0;\n};\n\nint Base::f() { return 1; }\n\nstruct Derived : Base {\n   int f() override;\n};\n\nint Derived::f() { return 2; }\n\nint main() {\n   Derived object;\n   std::cout << object.f(); //// 1\n   std::cout << (static_cast<Base&>(object)).f(); //// 2\n}\n",
+  "prompt": "Задача 14. Укажите вывод в каждой из двух отмеченных строк и объясните выбор метода.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "22",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "Чисто виртуальная функция может иметь определение. Derived переопределяет f, оба вызова виртуальны и выбирают Derived::f; приведение к Base& не меняет динамический тип."
+}

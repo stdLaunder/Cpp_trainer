@@ -1,0 +1,27 @@
+{
+  "id": "e2024-v1-12",
+  "title": "КР 2024, вариант 1, задача 12",
+  "topic": "templates",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\n#include <type_traits>\n\ntemplate <typename T>\nvoid f(std::conditional< std::is_class<T>, T&, T > value) {\n    if (std::is_same<T, int>) {\n        value *= 5;\n    } else {\n        value += \"def\";\n    }\n}\n\nint main() {\n    int x = 5;\n    f<int>(x);\n    std::string str = \"abc\";\n    f<std::string>(str);\n\n    std::cout << x << ' ' << str;\n}\n",
+  "prompt": "По задумке функция f должна принимать string по ссылке, int по значению. Ожидается 5 abcdef. 1) Перечислите ошибки компиляции. 2) Объясните, как исправить каждую, чтобы получить требуемое поведение. Укажите исправления в обосновании.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "template-instantiation-error",
+    "requireExplanation": true,
+    "reasonAliases": [
+      "invalid-conversion"
+    ],
+    "lines": [
+      6,
+      7
+    ]
+  },
+  "hints": [],
+  "explanation": "Первый аргумент std::conditional — bool, а std::is_class<T> является типом. Нужен std::is_class_v<T>. Результат std::conditional — метафункция, требуется ::type (с typename) или std::conditional_t. Условие std::is_same<T,int> тоже является типом; нужно std::is_same_v<T,int>. Обычный if не исключает невыбранную ветвь из инстанцирования, поэтому нужен if constexpr. Исправленная сигнатура: void f(std::conditional_t<std::is_class_v<T>, T&, T> value), условие: if constexpr (std::is_same_v<T,int>). Следует явно подключить <string>. Тогда x передаётся по значению, str по ссылке, вывод 5 abcdef."
+}

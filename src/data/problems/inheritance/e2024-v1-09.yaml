@@ -1,0 +1,23 @@
+{
+  "id": "e2024-v1-09",
+  "title": "КР 2024, вариант 1, задача 9",
+  "topic": "inheritance",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nclass Granny {\nprotected:\n  int g = 0;\n  friend int main();\n};\nclass Mom: protected Granny {\nprivate:\n  int m = 1;\n  void f() {\n    std::cout << g; // 1\n  }\n  friend class Son;\n};\nclass Son: protected Mom {\npublic:\n  int s = 2;\n  void f() {\n    std::cout << m << g; // 2\n  }\n};\n\nint main() {\n  Son s;\n  std::cout << s.s << s.m << s.g; // 3\n}\n",
+  "prompt": "Для каждой отмеченной строки 1, 2, 3 объясните доступность каждой переменной и возможные ошибки. Дополнительно классифицируйте программу целиком.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "access-violation",
+    "requireExplanation": true,
+    "lines": [
+      26
+    ]
+  },
+  "hints": [],
+  "explanation": "1: Mom::f имеет доступ к защищённому g базы Granny. 2: Son — друг Mom, поэтому имеет доступ к приватному m; к g также имеет доступ как производный класс. 3: main может обратиться к публичному s, но не к m и g. Дружба с Granny не даёт доступ к недоступной цепочке наследования через Mom и Son."
+}

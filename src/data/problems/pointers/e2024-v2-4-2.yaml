@@ -1,0 +1,26 @@
+{
+  "id": "e2024-v2-4-2",
+  "title": "КР 2024, вариант 2, задача 4-2",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint main() {\n    int x = 0;\n    const int& y = x;\n    ++x;\n    int& z = y;\n    ++z;\n    int t = const_cast<int&>(y);\n    --t;\n    std::cout << x << y << z << t;\n}\n",
+  "prompt": "Задача 4, пункт 2. Тип z заменён на int&.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-reference-binding",
+    "requireExplanation": true,
+    "reasonAliases": [
+      "const-violation"
+    ],
+    "lines": [
+      7
+    ]
+  },
+  "hints": [],
+  "explanation": "Неконстантная ссылка int& не может привязаться к выражению типа const int. То, что исходный x неконстантный, не отменяет проверку типа y."
+}
