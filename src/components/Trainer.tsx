@@ -23,7 +23,7 @@ export default function Trainer({problems,sessionKey,exam}:{problems:Problem[];s
  const visible=s.finished||(!exam&&s.submitted.includes(p.id));
  const result=response&&visible?check(p.answer,response):null;
  const hint=s.hints[p.id]??0;
- function edit(patch:Partial<Response>){setS(old=>({...old,responses:{...old.responses,[p.id]:{verdict:'OK',stdout:'',explanation:'',...old.responses[p.id],...patch}},submitted:old.submitted.filter(id=>id!==p.id)}));}
+ function edit(patch:Partial<Response>){setS(old=>({...old,responses:{...old.responses,[p.id]:{...(old.responses[p.id] ?? {verdict:'OK' as const,stdout:'',explanation:''}),...patch}},submitted:old.submitted.filter(id=>id!==p.id)}));}
  function submit(){if(!response)return;saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now()});setS(old=>({...old,submitted:[...old.submitted,p.id]}));}
  return <section><div className="toolbar"><span>Задача {s.index+1} / {problems.length}</span>{exam&&s.deadline&&!s.finished&&<strong>{Math.ceil(Math.max(0,s.deadline-now)/1000/60)} мин</strong>}</div>
  <div className="toolbar">{problems.map((q,i)=><button key={q.id} className={i===s.index?'active':'secondary'} onClick={()=>setS(old=>({...old,index:i}))}>{i+1}{s.responses[q.id]?' ·':''}</button>)}</div>
