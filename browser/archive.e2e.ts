@@ -26,35 +26,47 @@ test('old demo supports keyboard, exact output and persisted feedback',async({pa
  await expect(page.getByRole('status')).toHaveText('Верно');
 });
 
-test('2024 exam keeps drafts and accepts alternate output only after submission',async({page})=>{
+test('2024 exam keeps drafts and applies course unspecified-order convention after submission',async({page})=>{
  await page.goto('exams/exam-2024-1/');
  await page.getByRole('button',{name:'Начать',exact:true}).click();
  await expect(page.locator('.task-number')).toHaveCount(21);
- await page.getByRole('radio',{name:/OK/}).check();
- await page.locator('textarea.stdout').fill('3217');
+ await page.getByRole('radio',{name:/UB/}).check();
  await page.getByLabel('Обоснование',{exact:true}).fill('Порядок вызовов не задан, сумма равна 7.');
- await expect(page.getByText('Допустимый вывод 6')).toHaveCount(0);
+ await page.getByRole('button',{name:'Строка 16',exact:true}).click();
+ await expect(page.locator('.accepted-line')).toHaveCount(0);
+ await expect(page.getByText(/Возможные выводы: 1237/)).toHaveCount(0);
  await expect(page.getByRole('button',{name:/Подсказка/})).toHaveCount(0);
- // Check the persisted draft independently of the accessible label.
  await expect.poll(()=>page.evaluate(()=>{
    const raw=localStorage.getItem('cpp-trainer:v1:session:exam:exam-2024-1');
    return raw?JSON.parse(raw).responses['e2024-v1-01']?.explanation:null;
  })).toBe('Порядок вызовов не задан, сумма равна 7.');
  await page.reload();
- await expect(page.getByLabel('Вывод программы',{exact:true})).toHaveValue('3217');
+ await expect(page.getByRole('radio',{name:/UB/})).toBeChecked();
  await expect(page.getByLabel('Обоснование',{exact:true})).toHaveValue('Порядок вызовов не задан, сумма равна 7.');
+ await expect(page.getByRole('button',{name:'Строка 16',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.getByRole('button',{name:'Далее →',exact:true}).click();
  await page.getByRole('radio',{name:/UB/}).check();
  await page.getByLabel('Обоснование',{exact:true}).fill('Чтение неинициализированного int.');
  await page.getByRole('button',{name:'Строка 3',exact:true}).click();
  await expect(page.getByRole('button',{name:'Строка 3',exact:true})).toHaveAttribute('aria-pressed','true');
- await expect(page.locator('.accepted-line')).toHaveCount(0);
+ // Task 3.2 has a deterministic, nonempty output and a mandatory explanation.
+ await page.locator('.task-number').nth(4).click();
+ await page.getByRole('radio',{name:/OK/}).check();
+ await page.getByLabel('Вывод программы',{exact:true}).fill('41');
+ await page.getByLabel('Обоснование',{exact:true}).fill('Выбираются перегрузки по типам указателей.');
+ await expect.poll(()=>page.evaluate(()=>{
+   const raw=localStorage.getItem('cpp-trainer:v1:session:exam:exam-2024-1');
+   return raw?JSON.parse(raw).responses['e2024-v1-3-2']?.stdout:null;
+ })).toBe('41');
+ await page.reload();
+ await expect(page.getByLabel('Вывод программы',{exact:true})).toHaveValue('41');
+ await expect(page.getByLabel('Обоснование',{exact:true})).toHaveValue('Выбираются перегрузки по типам указателей.');
  page.on('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Сдать',exact:true}).click();
- await expect(page.locator('.accepted-line')).toHaveCount(1);
- await expect(page.getByText('Верных классификаций: 2/21.',{exact:false})).toBeVisible();
+ await expect(page.getByText('Верных классификаций: 3/21.',{exact:false})).toBeVisible();
  await page.locator('.task-number').first().click();
- await expect(page.getByText('Допустимый вывод 6')).toBeVisible();
+ await expect(page.locator('.accepted-line')).toHaveCount(1);
+ await expect(page.getByText(/Возможные выводы: 1237/)).toBeVisible();
  await page.getByRole('button',{name:'Обоснование верно',exact:true}).click();
  await expect(page.locator('.task-number').first()).toHaveClass(/status-correct/);
 });

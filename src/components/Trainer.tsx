@@ -160,6 +160,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
         errorVerdict={response?.verdict==='OK'?undefined:response?.verdict}/>
       <article className="panel answer-panel">
         <h2>Как отработает программа?</h2>
+        <p className="review-note">По соглашению курса unspecified behavior также относится к UB.</p>
         <fieldset disabled={visible}>
           <legend className="sr-only">Классификация</legend>
           {verdicts.map((v,i)=><label className={'verdict-option'+(response?.verdict===v?' selected-verdict':'')} key={v}>

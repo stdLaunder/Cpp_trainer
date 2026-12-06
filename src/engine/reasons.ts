@@ -14,6 +14,8 @@ export const ubReasons = [
   {id:'division-by-zero',label:'Деление целого числа на ноль'},
   {id:'invalid-shift',label:'Недопустимый битовый сдвиг'},
   {id:'unsequenced',label:'Конфликт неупорядоченных вычислений'},
+  {id:'unspecified-order',label:'Неопределённый порядок вычислений (UB по соглашению курса)'},
+  {id:'unspecified-behavior',label:'Unspecified behavior (UB по соглашению курса)'},
   {id:'invalid-lifetime',label:'Обращение вне времени жизни объекта'},
   {id:'const-modification',label:'Изменение действительно константного объекта'},
   {id:'pure-virtual-call',label:'Недопустимый вызов чисто виртуальной функции'},
