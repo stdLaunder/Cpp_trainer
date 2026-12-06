@@ -6,7 +6,8 @@ import { saveAttempt } from '../engine/storage';
 import { canSubmit, nextIndex, taskStatus, type TaskStatus } from '../engine/navigation';
 import CodeViewer from './CodeViewer';
 import AnswerFeedback from './AnswerFeedback';
-import { ubReasons } from '../engine/reasons';
+import { selectedLine } from '../engine/types';
+import { reasonsFor } from '../engine/reasons';
 
 const verdicts: Verdict[] = ['UB','CE','RE','OK'];
 const labels: Record<Verdict,string> = {
@@ -55,6 +56,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
 
   const p=problems[s.index]??problems[0];
   const response=p?s.responses[p.id]:undefined;
+  const line=selectedLine(response);
   const visible=s.finished||(!exam&&!!p&&s.submitted.includes(p.id));
   const result=p&&response&&visible?check(p.answer,response,{allowGuided:!exam}):null;
   const hint=p?s.hints[p.id]??0:0;
@@ -77,7 +79,9 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
   function edit(patch:Partial<Response>){
     if(!p||!active||visible)return;
     setS(old=>({...old,responses:{...old.responses,[p.id]:{
-      ...(old.responses[p.id]??{verdict:'OK' as const,stdout:'',explanation:''}),...patch,
+      ...(old.responses[p.id]??{verdict:'OK' as const,stdout:'',explanation:''}),
+      ...(patch.verdict&&patch.verdict!==old.responses[p.id]?.verdict?{ubLine:undefined,errorLine:undefined,reasonId:undefined,explanation:''}:{}),
+      ...patch,
     }},submitted:old.submitted.filter(id=>id!==p.id),skipped:old.skipped.filter(id=>id!==p.id)}));
   }
   function submit(){
@@ -148,9 +152,11 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
     </div>
     <div className="workspace">
       <CodeViewer lines={highlighted[s.index]??[]} standard={p.standard}
-        selectable={active&&!visible&&response?.verdict==='UB'}
-        selected={response?.verdict==='UB'?response.ubLine:undefined}
-        onSelect={ubLine=>edit({ubLine})} accepted={visible&&p.answer.verdict==='UB'?p.answer.lines:undefined}/>
+        selectable={active&&!visible&&!!response&&response.verdict!=='OK'}
+        selected={line}
+        onSelect={n=>edit(response?.verdict==='UB'?{ubLine:n}:{errorLine:n})}
+        accepted={visible&&p.answer.verdict!=='OK'?p.answer.lines:undefined}
+        errorVerdict={response?.verdict==='OK'?undefined:response?.verdict}/>
       <article className="panel answer-panel">
         <h2>Как отработает программа?</h2>
         <fieldset disabled={visible}>
@@ -162,10 +168,10 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
           {response?.verdict==='OK'&&<label className="answer-field">Вывод программы
             <textarea className="stdout" spellCheck={false} value={response.stdout} onChange={e=>edit({stdout:e.target.value})} placeholder="Пустое поле = пустой вывод"/>
           </label>}
-          {response?.verdict==='UB'&&<>
-            <div className="answer-field">Строка возникновения UB <small>(необязательно)</small>
-              <p className="line-selection">{response.ubLine?'Строка '+response.ubLine:'Не выбрана'}
-                {response.ubLine&&!visible&&<button type="button" className="secondary small-button" onClick={()=>edit({ubLine:undefined})}>Сбросить</button>}
+          {response&&response.verdict!=='OK'&&<>
+            <div className="answer-field">Строка ошибки ({response.verdict}) <small>(необязательно)</small>
+              <p className="line-selection">{line?'Строка '+line:'Не выбрана'}
+                {line&&!visible&&<button type="button" className="secondary small-button" onClick={()=>edit({ubLine:undefined,errorLine:undefined})}>Сбросить</button>}
               </p>
             </div>
             {!exam&&<div className="answer-field">
@@ -175,14 +181,14 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
                 <option value="guided">Выбрать причину (тренировка)</option>
               </select>
             </div>}
-            {!exam&&response.reasonMode==='guided'?<label className="answer-field">Причина UB
+            {!exam&&response.reasonMode==='guided'?<label className="answer-field">Причина {response.verdict}
               <select className="reason-select" value={response.reasonId??''} onChange={e=>edit({reasonId:e.target.value||undefined})}>
                 <option value="">Выбери причину</option>
-                {ubReasons.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
+                {reasonsFor(response.verdict).map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
               </select>
               <small>Если подходящей причины нет, переключись на свободное обоснование.</small>
             </label>:<label className="answer-field">Обоснование
-              <textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})} placeholder="Почему поведение неопределённое?"/>
+              <textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})} placeholder={response.verdict==='UB'?'Почему поведение неопределённое?':response.verdict==='CE'?'Почему программа не компилируется?':'Почему программа аварийно завершается?'}/>
             </label>}
           </>}
         </fieldset>
@@ -209,6 +215,6 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
         {exam&&s.finished&&<button onClick={reset}>Начать заново</button>}
       </div>
     </div>
-    {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>s.responses[q.id]?.verdict===q.answer.verdict).length}/{problems.length}. Обоснования UB оцениваются самостоятельно.</p>}
+    {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>s.responses[q.id]?.verdict===q.answer.verdict).length}/{problems.length}. Свободные обоснования оцениваются самостоятельно.</p>}
   </section>;
 }
