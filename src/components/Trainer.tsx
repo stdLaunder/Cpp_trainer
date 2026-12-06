@@ -5,6 +5,8 @@ import { check } from '../engine/checker';
 import { saveAttempt } from '../engine/storage';
 import { canSubmit, nextIndex, taskStatus, type TaskStatus } from '../engine/navigation';
 import CodeViewer from './CodeViewer';
+import AnswerFeedback from './AnswerFeedback';
+import { ubReasons } from '../engine/reasons';
 
 const verdicts: Verdict[] = ['UB','CE','RE','OK'];
 const labels: Record<Verdict,string> = {
@@ -17,10 +19,10 @@ const statusLabels: Record<TaskStatus,string> = {
 
 type State = {
   index:number; responses:Record<string,Response>; submitted:string[];
-  finished:boolean; deadline:number|null; hints:Record<string,number>; skipped:string[];
+  finished:boolean; deadline:number|null; hints:Record<string,number>; skipped:string[]; reviews:Record<string,boolean>;
 };
 const initial = ():State => ({
-  index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[],
+  index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{},
 });
 
 interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam }
@@ -54,7 +56,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
   const p=problems[s.index]??problems[0];
   const response=p?s.responses[p.id]:undefined;
   const visible=s.finished||(!exam&&!!p&&s.submitted.includes(p.id));
-  const result=p&&response&&visible?check(p.answer,response):null;
+  const result=p&&response&&visible?check(p.answer,response,{allowGuided:!exam}):null;
   const hint=p?s.hints[p.id]??0:0;
   const active=ready&&!!p&&(!exam||!!s.deadline)&&!s.finished;
   const submitEnabled=active&&!exam&&!visible&&canSubmit(response);
@@ -64,7 +66,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
     finishing.current=true;
     for(const problem of problems){
       const answer=s.responses[problem.id];
-      if(answer)saveAttempt({problemId:problem.id,response:answer,result:check(problem.answer,answer),timestamp:Date.now()});
+      if(answer)saveAttempt({problemId:problem.id,response:answer,result:check(problem.answer,answer,{allowGuided:false}),timestamp:Date.now()});
     }
     setS(old=>({...old,finished:true}));
   }
@@ -81,7 +83,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
   function submit(){
     if(!p||!response||!submitEnabled)return;
     saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now()});
-    setS(old=>({...old,submitted:[...old.submitted,p.id],skipped:old.skipped.filter(id=>id!==p.id)}));
+    setS(old=>({...old,submitted:[...old.submitted,p.id],skipped:old.skipped.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}));
   }
   function go(index:number){
     setS(old=>({...old,index:Math.max(0,Math.min(index,problems.length-1))}));
@@ -116,7 +118,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
     <button onClick={()=>{finishing.current=false;setNow(Date.now());setS({...initial(),deadline:Date.now()+exam.duration*60000});}}>Начать</button>
   </section>;
 
-  const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished));
+  const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished,s.reviews[q.id]));
   const completed=exam&&!s.finished?statuses.filter(v=>v==='saved').length:statuses.filter(v=>v==='correct'||v==='incorrect'||v==='review').length;
   const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
   const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
@@ -148,7 +150,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
       <CodeViewer lines={highlighted[s.index]??[]} standard={p.standard}
         selectable={active&&!visible&&response?.verdict==='UB'}
         selected={response?.verdict==='UB'?response.ubLine:undefined}
-        onSelect={ubLine=>edit({ubLine})}/>
+        onSelect={ubLine=>edit({ubLine})} accepted={visible&&p.answer.verdict==='UB'?p.answer.lines:undefined}/>
       <article className="panel answer-panel">
         <h2>Как отработает программа?</h2>
         <fieldset disabled={visible}>
@@ -166,9 +168,22 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
                 {response.ubLine&&!visible&&<button type="button" className="secondary small-button" onClick={()=>edit({ubLine:undefined})}>Сбросить</button>}
               </p>
             </div>
-            <label className="answer-field">Обоснование
+            {!exam&&<div className="answer-field">
+              <label htmlFor="reason-mode">Способ ответа</label>
+              <select id="reason-mode" className="reason-select" value={response.reasonMode??'free'} onChange={e=>edit({reasonMode:e.target.value==='guided'?'guided':'free',reasonId:undefined})}>
+                <option value="free">Свободное обоснование</option>
+                <option value="guided">Выбрать причину (тренировка)</option>
+              </select>
+            </div>}
+            {!exam&&response.reasonMode==='guided'?<label className="answer-field">Причина UB
+              <select className="reason-select" value={response.reasonId??''} onChange={e=>edit({reasonId:e.target.value||undefined})}>
+                <option value="">Выбери причину</option>
+                {ubReasons.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
+              </select>
+              <small>Если подходящей причины нет, переключись на свободное обоснование.</small>
+            </label>:<label className="answer-field">Обоснование
               <textarea value={response.explanation} onChange={e=>edit({explanation:e.target.value})} placeholder="Почему поведение неопределённое?"/>
-            </label>
+            </label>}
           </>}
         </fieldset>
         {!exam&&!visible&&<>
@@ -179,13 +194,10 @@ export default function Trainer({problems,highlighted,sessionKey,exam}:Props) {
             {p.hints.slice(0,hint).map((h,i)=><div className="hint-box" key={i}><strong>Подсказка {i+1}</strong><p>{h}</p></div>)}
           </div>
         </>}
-        {visible&&<div className={'feedback '+(result?.verdictCorrect&&result.detailsCorrect!==false?'feedback-good':'feedback-bad')} role="status">
-          <h3>{!response?'Нет ответа':!result?.verdictCorrect?'Неверная классификация':result.detailsCorrect===false?'Неверный вывод':result.detailsCorrect===null?'Классификация верна; обоснование проверь самостоятельно':'Верно'}</h3>
-          <p>Ответ: <strong>{p.answer.verdict}</strong></p>
-          {p.answer.verdict==='OK'&&<pre>{p.answer.stdout||'(пустой вывод)'}</pre>}
-          <p className="explanation">{p.explanation}</p>
-          {!exam&&<button className="secondary" onClick={()=>setS(old=>({...old,submitted:old.submitted.filter(id=>id!==p.id)}))}>Повторить</button>}
-        </div>}
+        {visible&&<AnswerFeedback problem={p} response={response} result={result}
+          review={s.reviews[p.id]} onReview={value=>setS(old=>({...old,reviews:{...old.reviews,[p.id]:value}}))}
+          onRetry={exam?undefined:()=>setS(old=>({...old,submitted:old.submitted.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}))}/>}
+
       </article>
     </div>
     <div className="trainer-footer">

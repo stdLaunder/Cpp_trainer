@@ -5,18 +5,21 @@ interface Props {
   standard: string;
   selectable: boolean;
   selected?: number;
+  accepted?: number[];
   onSelect: (line: number) => void;
 }
 
-export default function CodeViewer({lines,standard,selectable,selected,onSelect}:Props) {
+export default function CodeViewer({lines,standard,selectable,selected,accepted,onSelect}:Props) {
   return <section className="code-viewer" aria-label="Исходный код">
     <div className="code-header"><strong>main.cpp</strong><span>{standard.toUpperCase().replace('CPP','C++')}</span></div>
     {selectable && <p className="code-instruction">Нажми номер строки, чтобы указать место возникновения UB.</p>}
+    {accepted?.length ? <p className="code-instruction">Зелёным отмечены допустимые строки UB. Красным — ошибочно выбранная строка.</p>:null}
     <div className="code-scroll">
       <div className="code-lines">
         {lines.map((tokens,i)=>{
           const n=i+1;
-          return <div key={n} className={'code-line'+(selected===n?' selected-line':'')}>
+          const state=accepted?.includes(n)?' accepted-line':selected===n?(accepted?.length?' wrong-line':' selected-line'):'';
+          return <div key={n} className={'code-line'+state}>
             {selectable
               ? <button type="button" className="line-number" aria-label={'Строка '+n} aria-pressed={selected===n} onClick={()=>onSelect(n)}>{n}</button>
               : <span className="line-number" aria-hidden="true">{n}</span>}
