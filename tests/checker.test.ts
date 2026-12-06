@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';
+import {check,normalizeOutput} from '../src/engine/checker';
+describe('checker',()=>{it('checks stdout',()=>{expect(check({verdict:'OK',stdout:'5'},{verdict:'OK',stdout:'5\n',explanation:''})).toEqual({verdictCorrect:true,detailsCorrect:true});});it('preserves spaces',()=>{expect(normalizeOutput('5 ')).toBe('5 ');});it('rejects wrong verdict',()=>{expect(check({verdict:'OK',stdout:'5'},{verdict:'UB',stdout:'',explanation:'x'}).verdictCorrect).toBe(false);});it('does not grade free text',()=>{expect(check({verdict:'UB',reason:'double-free'},{verdict:'UB',stdout:'',explanation:'x'}).detailsCorrect).toBeNull();});});
