@@ -47,6 +47,10 @@ export const ceReasons = [
   {id:'syntax-error',label:'Синтаксическая ошибка'},
   {id:'narrowing-conversion',label:'Сужающее преобразование в списке инициализации'},
   {id:'invalid-operator',label:'Недопустимое применение или объявление оператора'},
+  {id:'uninitialized-reference',label:'Ссылка не инициализирована'},
+  {id:'nonstatic-member',label:'Обращение к нестатическому члену без объекта'},
+  {id:'static-member-initializer',label:'Инициализация статического поля в списке конструктора'},
+  {id:'return-type-mismatch',label:'Несовместимый возвращаемый тип виртуального метода'},
   {id:'static-assert',label:'Невыполненный static_assert'},
 ] as const;
 

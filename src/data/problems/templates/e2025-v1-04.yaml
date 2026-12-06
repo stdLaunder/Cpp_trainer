@@ -1,0 +1,20 @@
+{
+  "id": "e2025-v1-04",
+  "title": "КР 2025, вариант 1, задача 4",
+  "topic": "templates",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\ntemplate <typename T> void f() {\n  static int stat = 0;\n  std::cout << stat++;\n}\n\nint main() {\n   f<int>();\n   f<int>();\n   f<const int>();\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "010",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "У каждой специализации функции собственная статическая локальная переменная. Два вызова f<int>() используют одну переменную, f<const int>() — другую."
+}

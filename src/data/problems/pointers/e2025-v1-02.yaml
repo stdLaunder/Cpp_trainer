@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v1-02",
+  "title": "КР 2025, вариант 1, задача 2",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct C {\n   int& i;\n};\n\nint main() {\n   int x = 1;\n   int y = 2;\n\n   C c(x);\n   c.i = y;\n\n   std::cout << x << y << c.i;\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "222"
+  },
+  "hints": [],
+  "explanation": "В C++20 допустима агрегатная инициализация круглыми скобками. c.i ссылается на x, присваивание меняет x, а не перенаправляет ссылку. В C++17 этот код не компилируется."
+}

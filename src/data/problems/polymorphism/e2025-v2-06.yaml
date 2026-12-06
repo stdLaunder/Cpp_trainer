@@ -1,0 +1,22 @@
+{
+  "id": "e2025-v2-06",
+  "title": "КР 2025, вариант 2, задача 6",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct IClass {\n  virtual void f() = 0;\n\n  void g() {\n    std::cout << \"g\\n\";\n  }\n};\n\nint main() {\n  IClass cl;\n  cl.g();\n  return 0;\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "abstract-class",
+    "lines": [
+      12
+    ]
+  },
+  "hints": [],
+  "explanation": "IClass абстрактен из-за чисто виртуальной f; создавать объект такого класса нельзя."
+}

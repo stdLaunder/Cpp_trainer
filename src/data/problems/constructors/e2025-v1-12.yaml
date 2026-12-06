@@ -1,0 +1,22 @@
+{
+  "id": "e2025-v1-12",
+  "title": "КР 2025, вариант 1, задача 12",
+  "topic": "constructors",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct S {\n S() : x(2) {}\n\n int GetX() {\n   return x;\n }\n\n private:\n  static const int x = 5;\n};\n\nint main() {\n  S s;\n  std::cout << s.GetX();\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "static-member-initializer",
+    "lines": [
+      4
+    ]
+  },
+  "hints": [],
+  "explanation": "Список инициализации конструктора предназначен для баз и нестатических членов, а x — статический член."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v2-7-1",
+  "title": "КР 2024, вариант 2, задача 7-1",
+  "topic": "constructors",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct S {\n    static int x;\n\n    struct SS {\n        float y = x;\n    };\n\n    SS f() /*const*/ {\n        ++x;\n        SS ss;\n        std::cout << ss.y;\n        return ss;\n    }\n};\n\nint S::x = 1;\n\nint main() {\n    S s;\n    S::SS ss;\n    std::cout << ss.y << s.f().y;\n}\n",
+  "prompt": "Задача 7, пункт 1. Исходный код.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "122",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "ss.y инициализируется текущим x=1. В C++17 левый операнд << вычисляется раньше правого; сначала выводится 1. В f ++x делает 2, f выводит 2 и возвращает ss с y=2, затем выводится 2."
+}

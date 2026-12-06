@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v1-11-1",
+  "title": "КР 2024, вариант 1, задача 11-1",
+  "topic": "templates",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\ntemplate <typename T, typename U>\nvoid f(T x, U y) {\n    std::cout << 1 << '\\n';\n}\n// template <>\nvoid f(int x, int y) {\n    std::cout << 2 << '\\n';\n}\ntemplate <typename T>\nvoid f(T x, T y) {\n    std::cout << 3 << '\\n';\n}\nint main() {\n    f(0, 0);\n    f(0.0, 0.0);\n    f(0, 0.0);\n    f<int>(0, 0);\n}\n",
+  "prompt": "Задача 11, пункт 1. Объясните выбор каждой перегрузки.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "2\n3\n1\n3\n",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "f(0,0): нешаблонная точная перегрузка; f(double,double): более специализированный f(T,T); f(int,double): f(T,U); f<int>(0,0): только шаблоны, f(T,T) более специализирован."
+}

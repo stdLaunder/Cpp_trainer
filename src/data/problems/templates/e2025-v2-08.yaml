@@ -1,0 +1,20 @@
+{
+  "id": "e2025-v2-08",
+  "title": "КР 2025, вариант 2, задача 8",
+  "topic": "templates",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\ntemplate <typename T, typename U>\nvoid f(T, U) { std::cout << 1; }\n\ntemplate<>\nvoid f(int, int) { std::cout << 2; }\n\ntemplate <typename T>\nvoid f(T, T) { std::cout << 3; }\n\nint main() {\n   int x = 1;\n   int y = 2;\n   f(x, y);\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "3",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "Сначала разрешение перегрузок между первичными шаблонами. f(T,T) более специализирован, чем f(T,U). Явная специализация первого шаблона не является отдельной перегрузкой и не выбирается."
+}

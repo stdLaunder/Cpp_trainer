@@ -1,0 +1,20 @@
+{
+  "id": "e2025-v1-03",
+  "title": "КР 2025, вариант 1, задача 3",
+  "topic": "basics",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nint main() {\n   int a = 10;\n   int b = 20;\n   int x;\n   x = (a, b);\n   std::cout << x;\n}\n",
+  "prompt": "Определите результат и объясните строку x = (a, b). Заголовок <iostream> добавлен в исходник: в оригинальном PDF он пропущен.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "20",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "Встроенный оператор запятая вычисляет левый операнд, отбрасывает его значение и возвращает правый. В PDF отсутствует #include <iostream>; добавлен явно, чтобы сохранить авторский замысел и ответ."
+}

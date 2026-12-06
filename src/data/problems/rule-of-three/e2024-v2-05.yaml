@@ -1,0 +1,27 @@
+{
+  "id": "e2024-v2-05",
+  "title": "КР 2024, вариант 2, задача 5",
+  "topic": "rule-of-three",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x = 0;\n    int& r = x;\n    x = 1;\n\n    A(const int y) {\n        r = y;\n    }\n    ~A() {\n        r = x = 0;\n    }\n};\n\nint main() {\n    A a(5);\n    A& aa = a;\n    a = aa;\n}\n",
+  "prompt": "Перечислите все ошибки компиляции и объясните каждую.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "syntax-error",
+    "requireExplanation": true,
+    "reasonAliases": [
+      "deleted-function"
+    ],
+    "lines": [
+      6,
+      19
+    ]
+  },
+  "hints": [],
+  "explanation": "x = 1; в теле класса не является допустимым объявлением. Неявно объявленный оператор копирующего присваивания удалён, так как класс содержит ссылочный член r. Самоприсваивание не делает вызов удалённой функции допустимым. r=x при инициализации и r=y в теле конструктора сами по себе корректны."
+}

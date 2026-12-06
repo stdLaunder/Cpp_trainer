@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v1-6-1",
+  "title": "КР 2024, вариант 1, задача 6-1",
+  "topic": "inheritance",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    void f(int) {}\n};\n\nstruct B {\n    A a;\n    char c;\n    int i;\n    void g(int) {}\n};\n\nstruct C: public A {\n    char c; // 1\n    int i; // 2\n    void h(int) {}\n};\n\nint main() {\n    std::cout << sizeof(A) << ' ' << sizeof(B) << ' ' << sizeof(C);\n}\n",
+  "prompt": "Считайте sizeof(char)=1, sizeof(int)=4. Для однозначности дополнительно используйте обычный GCC/Clang x86-64 ABI (alignof(int)=4, пустая база оптимизируется). Объясните каждое число.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "1 8 8",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "A как самостоятельный пустой объект имеет размер 1. B: a и c занимают 2 байта, далее выравнивание int до смещения 4, итог 8. C: EBO позволяет пустой базе не занимать отдельное место, c и i с выравниванием занимают 8. Методы не занимают место в объекте. Это результат указанного ABI, не универсальная гарантия стандарта."
+}

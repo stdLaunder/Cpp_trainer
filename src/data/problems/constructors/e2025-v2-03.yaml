@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v2-03",
+  "title": "КР 2025, вариант 2, задача 3",
+  "topic": "constructors",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct A {\n   A() { std::cout << \"A\"; }\n};\nstruct B {\n   B() { std::cout << \"B\"; }\n};\n\nclass C {\npublic:\n   C() : a(), b() {}\n\nprivate:\n   B b;\n   A a;\n};\n\nint main()\n{\n   C();\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "BA"
+  },
+  "hints": [],
+  "explanation": "Поля инициализируются в порядке объявления: b, затем a, независимо от порядка списка инициализации."
+}

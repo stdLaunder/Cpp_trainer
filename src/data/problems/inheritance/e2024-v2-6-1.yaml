@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v2-6-1",
+  "title": "КР 2024, вариант 2, задача 6-1",
+  "topic": "inheritance",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    void f() {}\n};\n\nstruct B {\n    A a;\n    int i; // 1\n    char c; // 2\n};\n\nstruct C: public A {\n    char c;\n    int i;\n    void g() {}\n};\n\nint main() {\n    std::cout << sizeof(A) << ' ' << sizeof(B)\n              << ' ' << sizeof(C);\n}\n",
+  "prompt": "Считайте sizeof(char)=1, sizeof(int)=4. Для однозначности дополнительно используйте обычный GCC/Clang x86-64 ABI (alignof(int)=4, пустая база оптимизируется). Объясните каждое число.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "1 12 8",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "A: 1. B: a на смещении 0, i на 4, c на 8, хвостовое выравнивание до 12. C: EBO, c на 0, i на 4, итог 8. Размеры зависят от ABI."
+}

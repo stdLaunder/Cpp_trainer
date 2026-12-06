@@ -1,0 +1,20 @@
+{
+  "id": "e2025-v2-07",
+  "title": "КР 2025, вариант 2, задача 7",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 3,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct Granny {\n   void print() const {\n     std::cout << \"Hi from Granny\\n\";\n   }\n};\n\nstruct Mom : Granny {\n   virtual void print() const {\n      std::cout << \"Hi from Mom\\n\";\n   }\n};\n\nstruct Son final : Mom {\n   virtual void print() const {\n      std::cout << \"Hi from Son\\n\";\n   }\n};\n\nint main() {\n   Mom* m = new Son{};\n   m->print();\n   Granny* g = m;\n   g->print();\n\n   delete static_cast<Son*>(m); //// 1\n}\n",
+  "prompt": "Задача 7. 1) Определите результат. 2) Объясните, как доработать Granny, чтобы удаление через указатель m было корректно без static_cast<Son*>.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "Hi from Son\nHi from Granny\n",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "m->print виртуален и вызывает Son::print; Granny::print не виртуален. static_cast<Son*>(m) допустим для данного объекта, delete через Son* корректен. Для удаления непосредственно через Mom* надо добавить virtual ~Granny() = default; виртуальность наследуется. Также ключ принимает virtual ~Mom() = default. Без исправления delete m был бы UB."
+}

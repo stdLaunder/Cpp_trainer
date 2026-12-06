@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v2-4-3",
+  "title": "КР 2024, вариант 2, задача 4-3",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint main() {\n    int x = 0;\n    const int& y = x;\n    ++x;\n    int z = y;\n    ++z;\n    int& t = const_cast<int&>(y);\n    --t;\n    std::cout << x << y << z << t;\n}\n",
+  "prompt": "Задача 4, пункт 3. Тип t заменён на int&.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "0020",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "t теперь ссылка на исходный неконстантный x, изменение через неё допустимо. --t делает x=y=t=0; z остаётся 2."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v2-04",
+  "title": "КР 2025, вариант 2, задача 4",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nint f(int &a, int &b) {\n   a = 3;\n   b = 4;\n   return a + b;\n}\n\nint main() {\n   int a = 1;\n   int b = 2;\n   int c = f(a, a);\n   std::cout << a << b << c;\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "428"
+  },
+  "hints": [],
+  "explanation": "Оба параметра ссылаются на a из main. После присваиваний a=4, b из main остаётся 2, результат 8."
+}

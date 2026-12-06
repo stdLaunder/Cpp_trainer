@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v1-5-3",
+  "title": "КР 2025, вариант 1, задача 5-3",
+  "topic": "pointers",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nvoid foo(int* const p) {\n  *p += 1;\n}\n\nvoid joo(/*const*/ int& r) { //// 1\n  r += 1;\n}\n\nint main() {\n   int x = 1;\n\n   int* const px = &x; //// 2\n\n   foo(px);\n   joo(x);\n\n   std::cout << x << \" \" << *px << \"\\n\";\n}\n",
+  "prompt": "Задача 5, пункт 3. Раскомментирован const только в строке //// 2.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "3 3\n"
+  },
+  "hints": [],
+  "explanation": "Константность самого указателя px не мешает менять x. Передача указателя по значению также допустима."
+}

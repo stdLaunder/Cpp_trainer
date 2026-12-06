@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v2-10-2",
+  "title": "КР 2024, вариант 2, задача 10-2",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nclass Base {\nprivate:\n    virtual void do_run(double y) { std::cout << y; }\npublic:\n    void run(double y) { do_run(y); }\n};\n\nclass A : public Base {\nprivate:\n    void do_run(double y) override { std::cout << y+1; }\npublic:\n    void run(int x) { Base::run(x); }\n};\n\nint main() {\n    A a;\n    a.run(0);\n    Base& b = a;\n    b.run(0);\n}\n",
+  "prompt": "Задача 10, пункт 2. Первое public: в теле A заменено на private: (выделенный фрагмент).",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "11",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "Доступность переопределения A::do_run не влияет на виртуальную диспетчеризацию; оба вызова всё так же выводят 1."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "e2025-v2-12",
+  "title": "КР 2025, вариант 2, задача 12",
+  "topic": "operators",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct S {\n   S(int x) : x(x) {}\n   S(const S& other) = delete;\n\nprivate:\n   int x = 0;\n   friend void PrintSum(const S& other) {\n      std::cout << (x + other.x) << std::endl;\n   }\n};\n\nint main() {\n   S s1 = 1;\n   S s2 = 2;\n   s1.PrintSum(s2);\n}\n",
+  "prompt": "Определите CE/RE/UB или корректное выполнение и вывод программы.",
+  "answer": {
+    "verdict": "CE",
+    "reason": "nonstatic-member",
+    "reasonAliases": [
+      "name-not-found"
+    ],
+    "lines": [
+      10,
+      17
+    ]
+  },
+  "hints": [],
+  "explanation": "friend PrintSum — не метод, у неё нет this. Нельзя обратиться к x без объекта, и нельзя вызвать её через s1.PrintSum. Ключ принимает любую из этих двух причин. Инициализация s1 и s2 из int сама по себе корректна."
+}

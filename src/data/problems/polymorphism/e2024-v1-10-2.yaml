@@ -1,0 +1,20 @@
+{
+  "id": "e2024-v1-10-2",
+  "title": "КР 2024, вариант 1, задача 10-2",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nclass Base {\nprivate:\n    virtual void do_run() { std::cout << 1; }\npublic:\n    void run() { do_run(); }\n};\n\nclass A : public Base {\nprivate:\n    void do_run() override { std::cout << 2; }\npublic:\n    void run() { Base::run(); }\n};\n\nint main() {\n    A a;\n    a.run();\n    Base& b = a;\n    b.run();\n}\n",
+  "prompt": "Задача 10, пункт 2. Первое public: в теле A заменено на private: (выделенный фрагмент).",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "22",
+    "requireExplanation": true
+  },
+  "hints": [],
+  "explanation": "private у A::do_run не меняет виртуальную диспетчеризацию. Доступ проверяется в Base::run к Base::do_run, где доступ разрешён."
+}

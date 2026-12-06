@@ -1,0 +1,19 @@
+{
+  "id": "e2025-v2-9-1",
+  "title": "КР 2025, вариант 2, задача 9-1",
+  "topic": "polymorphism",
+  "tags": [
+    "archive",
+    "2025"
+  ],
+  "difficulty": 2,
+  "standard": "cpp20",
+  "code": "#include <iostream>\n\nstruct Base {\n  virtual void Foo() const {\n    std::cout << 1 << '\\n';\n  }\n};\n\nstruct Derived : public Base {\nprivate:\n  void Foo() const /*override*/{\n    std::cout << 2 << '\\n';\n  }\n};\n\nint main() {\n  Derived d;\n  const Base& b = d;\n  b.Foo();\n}\n",
+  "prompt": "Задача 9, пункт 1. Исходный код.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "2\n"
+  },
+  "hints": [],
+  "explanation": "Виртуальный вызов выбирает Derived::Foo. Доступ проверяется по Base::Foo; private у переопределения не мешает вызову через Base."
+}

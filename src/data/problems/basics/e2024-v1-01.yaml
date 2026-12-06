@@ -1,0 +1,27 @@
+{
+  "id": "e2024-v1-01",
+  "title": "КР 2024, вариант 1, задача 1",
+  "topic": "basics",
+  "tags": [
+    "archive",
+    "2024"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint f() {\n    std::cout << 1;\n    return 1;\n}\nint g() {\n    std::cout << 2;\n    return 2;\n}\nint h() {\n    std::cout << 3;\n    return 3;\n}\nint main() {\n    std::cout << (f() + g() * h());\n}\n",
+  "prompt": "Корректна ли программа? Если да, укажите один допустимый вывод и объясните все возможные порядки вызовов.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "1237",
+    "requireExplanation": true,
+    "stdoutAlternatives": [
+      "1327",
+      "2137",
+      "2317",
+      "3127",
+      "3217"
+    ]
+  },
+  "hints": [],
+  "explanation": "Порядок вычисления операндов + и * не задан, исполнения тел функций не перемежаются; все шесть перестановок 1, 2, 3 допустимы. Затем выводится 1+2*3=7. Это unspecified order, не UB."
+}
