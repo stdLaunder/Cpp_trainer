@@ -3,7 +3,7 @@ export type ErrorVerdict = Exclude<Verdict,'OK'>;
 export type Answer =
   | {verdict:'OK'; stdout:string; stdoutAlternatives?:string[]; requireExplanation?:boolean}
   | {verdict:ErrorVerdict; reason:string; lines?:number[]; reasonAliases?:string[]; requireExplanation?:boolean; acceptedVerdicts?:('UB'|'RE')[]};
-export interface Problem { id:string; title:string; topic:string; tags:string[]; difficulty:number; standard:string; code:string; prompt?:string; answer:Answer; hints:string[]; explanation:string }
+export interface Problem { id:string; title:string; topic:string; tags:string[]; difficulty:number; standard:string; code:string; prompt?:string; trainingPrompt?:string; answer:Answer; hints:string[]; explanation:string }
 export interface Response { verdict:Verdict; stdout:string; explanation:string; ubLine?:number; errorLine?:number; reasonMode?:'free'|'guided'; reasonId?:string }
 export interface Result {
   verdictCorrect:boolean;

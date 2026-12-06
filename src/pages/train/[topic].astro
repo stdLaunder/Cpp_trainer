@@ -7,4 +7,4 @@ export async function getStaticPaths(){const {problems}=await catalog();return [
 const {title,problems}=Astro.props;
 const highlighted = await Promise.all(problems.map(p=>highlight(p.code)));
 ---
-<Base title={title}><h1>{title}</h1><Trainer client:load problems={problems} highlighted={highlighted} sessionKey={'topic:'+Astro.params.topic}/></Base>
+<Base title={title}><h1>{title}</h1><Trainer client:load problems={problems} highlighted={highlighted} sessionKey={'topic:'+Astro.params.topic} hideTopic={Astro.params.topic==='all'}/></Base>
