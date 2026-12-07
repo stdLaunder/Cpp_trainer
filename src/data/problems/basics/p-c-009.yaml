@@ -1,0 +1,21 @@
+{
+  "id": "p-c-009",
+  "title": "Дополнительная задача C-09",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint x = 0;\n\nint foo() {\n    x = 42;\n    return 1;\n}\n\nint main() {\n    std::cout << sizeof(foo());\n    std::cout << x;\n}\n",
+  "trainingPrompt": "Считайте, что sizeof(int) == 4.",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "40"
+  },
+  "hints": [
+    "Для sizeof важно значение выражения или его тип?"
+  ],
+  "explanation": "sizeof(foo()) определяет размер типа результата foo, то есть int. Функция foo при этом не вызывается, поэтому x остаётся равным 0. При заданном размере int вывод равен 40."
+}

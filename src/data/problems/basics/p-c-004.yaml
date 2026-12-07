@@ -1,0 +1,23 @@
+{
+  "id": "p-c-004",
+  "title": "Дополнительная задача C-04",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nvoid f(int) = delete;\n\nvoid f(long) {\n    std::cout << 1;\n}\n\nint main() {\n    f(0);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "deleted-function",
+    "lines": [
+      10
+    ]
+  },
+  "hints": [
+    "Влияет ли = delete на то, какая перегрузка лучше подходит?"
+  ],
+  "explanation": "Аргумент 0 имеет тип int, поэтому лучшая перегрузка — f(int). После выбора компилятор обнаруживает, что функция удалена через = delete. Перехода к менее подходящей f(long) не происходит."
+}

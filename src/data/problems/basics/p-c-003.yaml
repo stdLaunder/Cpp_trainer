@@ -1,0 +1,23 @@
+{
+  "id": "p-c-003",
+  "title": "Дополнительная задача C-03",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nvoid f(long) {\n    std::cout << 1;\n}\n\nvoid f(void*) {\n    std::cout << 2;\n}\n\nint main() {\n    f(0);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "ambiguous-overload",
+    "lines": [
+      12
+    ]
+  },
+  "hints": [
+    "В какие типы можно неявно преобразовать литерал 0?"
+  ],
+  "explanation": "Число 0 можно преобразовать как в long, так и в нулевой указатель void*. Оба преобразования одинаково хороши для выбора перегрузки. Однозначно выбрать функцию нельзя."
+}

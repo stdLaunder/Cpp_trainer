@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('builder filters, validates, runs a finite round and restores it',async({page})=>{
  await page.goto('train/custom/');
- await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 115');
+ await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 127');
  await expect(page.getByRole('combobox',{name:'Сложность',exact:true})).toHaveValue('all');
  await expect(page.getByRole('combobox',{name:'Подбор задач',exact:true})).toHaveValue('random');
  await expect(page.getByRole('combobox',{name:'Режим',exact:true})).toHaveValue('practice');
@@ -9,8 +9,8 @@ test('builder filters, validates, runs a finite round and restores it',async({pa
  await page.getByRole('button',{name:'Снять все',exact:true}).click();
  await expect(page.getByRole('button',{name:/Создать тренировку/})).toBeDisabled();
  await page.getByRole('checkbox',{name:/Виртуальное наследование/}).check();
- await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 1');
- await page.getByRole('button',{name:'Все доступные',exact:true}).click();
+ await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 2');
+ await page.getByRole('spinbutton',{name:'Количество задач',exact:true}).fill('1');
  await page.getByRole('button',{name:/Создать тренировку/}).click();
  await expect(page.getByRole('heading',{name:'Исходный код'})).toBeVisible();
  await expect(page.getByTestId('problem-topic')).toHaveCount(0);
@@ -25,7 +25,7 @@ test('custom exam has timer, no early feedback and a fixed score maximum',async(
  await page.goto('train/custom/');
  await page.getByRole('button',{name:'Снять все',exact:true}).click();
  await page.getByRole('checkbox',{name:/Виртуальное наследование/}).check();
- await page.getByRole('button',{name:'Все доступные',exact:true}).click();
+ await page.getByRole('spinbutton',{name:'Количество задач',exact:true}).fill('1');
  await page.getByLabel('Режим',{exact:true}).selectOption('exam');
  await expect(page.getByRole('combobox',{name:'Режим',exact:true})).toHaveValue('exam');
  await page.getByLabel('Время, минут',{exact:true}).fill('15');

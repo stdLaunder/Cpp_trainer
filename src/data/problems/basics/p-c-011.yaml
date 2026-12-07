@@ -1,0 +1,23 @@
+{
+  "id": "p-c-011",
+  "title": "Дополнительная задача C-11",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct S {\nprivate :\n    void f (int) {\n        std::cout << \"INT\" << std::endl;\n    }\n\npublic :\n    void f (long long) {\n        std::cout << \"DBL\" << std::endl;\n    }\n};\n\nint main () {\n    int x = 1;\n    S s;\n    s.f (x);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "access-violation",
+    "lines": [
+      18
+    ]
+  },
+  "hints": [
+    "Что проверяется сначала: соответствие аргументов или доступность метода?"
+  ],
+  "explanation": "Сначала компилятор выбирает лучшую перегрузку f(int), так как x имеет тип int. Затем проверяет доступность и обнаруживает, что метод private. Публичная f(long long) не выбирается вместо него."
+}

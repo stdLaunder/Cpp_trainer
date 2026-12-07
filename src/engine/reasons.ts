@@ -53,6 +53,8 @@ export const ceReasons = [
   {id:'invalid-static-initializer',label:'Недопустимая инициализация статического поля в классе'},
   {id:'static-method-cv',label:'Статический метод объявлен с const / volatile'},
   {id:'nonconstant-template-argument',label:'Аргумент шаблона не является константным выражением'},
+  {id:'explicit-constructor',label:'Недопустимое использование explicit-конструктора'},
+  {id:'uninitialized-const-object',label:'Константный объект не инициализирован'},
   {id:'return-type-mismatch',label:'Несовместимый возвращаемый тип виртуального метода'},
   {id:'static-assert',label:'Невыполненный static_assert'},
 ] as const;
