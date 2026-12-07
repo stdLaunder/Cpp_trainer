@@ -1,0 +1,20 @@
+{
+  "id": "p-a-079",
+  "title": "Дополнительная задача A-79",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\ntemplate <typename T>\nvoid foo(T x, T y) {\nstd::cout << (x & y);\n}\ntemplate <typename T>\nvoid foo(T x, double y) {\nstd::cout << (x ^ static_cast<int>(y));\n}\nvoid foo(double x, int y) {\nstd::cout << (static_cast<int>(x) | y);\n}\nint main() {\nint x = 25;\ndouble y = 36.6;\nfoo(x, y);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "61"
+  },
+  "hints": [
+    "Сравни, какие преобразования нужны каждой перегрузке."
+  ],
+  "explanation": "У foo(T, T) нельзя вывести один T из int и double одновременно. Обычная foo(double, int) требует преобразований обоих аргументов. Шаблон foo(T, double) подходит точно при T = int. Вычисляется побитовое XOR: 25 ^ 36 = 61."
+}

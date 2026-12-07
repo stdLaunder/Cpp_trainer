@@ -1,0 +1,23 @@
+{
+  "id": "p-a-069",
+  "title": "Дополнительная задача A-69",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nint main() {\nint x = 0;\nint y = 1;\nint z = 2;\nstd::cout << (\n(z > 0 ? ++x : y++) = z\n);\nstd::cout << x << y << z;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-operator",
+    "lines": [
+      7
+    ]
+  },
+  "hints": [
+    "Проверь обе ветки тернарного оператора."
+  ],
+  "explanation": "++x позволяет обратиться к самой переменной x, а y++ возвращает старое значение y. Результат тернарного оператора в данном случае — число, которому нельзя присваивать. Значение условия этого не меняет."
+}

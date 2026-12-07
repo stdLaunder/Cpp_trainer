@@ -1,0 +1,24 @@
+{
+  "id": "p-a-084",
+  "title": "Дополнительная задача A-84",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 5,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\ntemplate<typename T>\nstruct A {\n    T x;\n\n    A(int x): x(x) {}\n    A(double x): x(x) {}\n\n    template<typename U>\n    A(const U& u): x(u.x) {}\n\n    template<typename U>\n    A<T>& operator=(const U& u) {\n        x = u.x;\n        return *this;\n    }\n};\n\nint main() {\n    A<int> ai(0);\n    A<double> ad(1);\n    ai = ad;\n    ad = 2;\n    std::cout << ai.x << ad.x;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "template-instantiation-error",
+    "lines": [
+      24,
+      15
+    ]
+  },
+  "hints": [
+    "Сначала выбери перегрузку для каждого присваивания, затем подставь U в её тело."
+  ],
+  "explanation": "ai = ad выбирает шаблонный оператор присваивания с U = A<double>; поле u.x существует. Для ad = 2 тот же шаблон с U = int подходит без преобразования, поэтому выбирается он. Но в его теле выполняется u.x, а у int нет поля x. Ошибка возникает при создании этой версии оператора."
+}

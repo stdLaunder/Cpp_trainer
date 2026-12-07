@@ -1,0 +1,20 @@
+{
+  "id": "p-a-082",
+  "title": "Дополнительная задача A-82",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nclass A {\npublic:\n    A() {\n        std::cout << 0;\n    }\n    A(A& a) {\n        std::cout << 1;\n    }\n    ~A() {\n        std::cout << 2;\n    }\n};\n\nint main() {\n    A a;\n    {\n        A a;\n    }\n    A b = a;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "002122"
+  },
+  "hints": [
+    "У каждого блока свой объект a."
+  ],
+  "explanation": "Создаётся внешний a (0), затем отдельный внутренний a (0). При выходе из блока внутренний объект уничтожается (2). b копируется из внешнего a (1), а в конце main уничтожаются b и внешний a (22)."
+}

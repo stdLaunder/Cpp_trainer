@@ -1,0 +1,20 @@
+{
+  "id": "p-a-063",
+  "title": "Дополнительная задача A-63",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nclass C {\nprivate:\nint field = 0;\nC() {\nfield = 1;\nstd::cout << \"C \" << field << '\\n';\n}\npublic:\nC(int x) {\nC();\nstd::cout << \"C \" << field << '\\n';\nfield = x;\n}\n~C() {\nstd::cout << \"~C \" << field << '\\n';\n}\n};\nint main() {\nC c(2);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "C 1\n~C 1\nC 0\n~C 2\n"
+  },
+  "hints": [
+    "Сравни вызов C() в теле конструктора с делегированием в списке инициализации."
+  ],
+  "explanation": "В теле C(int) запись C(); создаёт отдельный временный объект, а не вызывает другой конструктор для текущего объекта. Он печатает C 1 и сразу уничтожается, печатая ~C 1. У текущего объекта field пока равен 0, затем становится 2. Поэтому оставшиеся строки — C 0 и ~C 2."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "p-a-089",
+  "title": "Дополнительная задача A-89",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nclass A {\nprivate:\n    int x = 0;\npublic:\n    A(const A&) { std::cout << 1; }\n    A& operator=(const A&) { std::cout << 2; return *this; }\n    ~A() { std::cout << 3; }\n};\nint main() {\n    A a = 0;\n    A b = a;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "no-matching-overload",
+    "lines": [
+      11
+    ]
+  },
+  "hints": [
+    "Каким конструктором должен создаваться a?"
+  ],
+  "explanation": "У A есть копирующий конструктор, но нет конструктора, принимающего int. Создать объект из числа 0 таким способом нельзя."
+}

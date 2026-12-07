@@ -1,0 +1,20 @@
+{
+  "id": "p-a-025",
+  "title": "Дополнительная задача A-25",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nint main() {\nint x = 0;\nint y = 0;\nx = (y = 1);\n(x = 2) = y;\n(x = y) = 3;\nstd::cout << x << y;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "31"
+  },
+  "hints": [
+    "В C++ результат встроенного присваивания позволяет снова обратиться к левой переменной."
+  ],
+  "explanation": "После x = (y = 1) обе переменные равны 1. Выражение (x = 2) = y сначала меняет x на 2, затем снова на 1. Последнее (x = y) = 3 меняет x на 3. y остаётся равным 1."
+}

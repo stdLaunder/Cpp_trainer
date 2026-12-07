@@ -1,0 +1,23 @@
+{
+  "id": "p-a-055",
+  "title": "Дополнительная задача A-55",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nstruct A {\nstatic int x = 5;\nstatic void f(int y) {\nstd::cout << \"f\" << y;\n}\nvoid g() {\nf(++x);\n}\nvoid g() const {\nf(x);\n}\n};\nint main() {\nA a;\na.g();\nconst A& aa = a;\naa.g();\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-static-initializer",
+    "lines": [
+      3
+    ]
+  },
+  "hints": [
+    "Чем статическое поле отличается от обычного поля объекта?"
+  ],
+  "explanation": "Обычное статическое поле int нельзя так инициализировать внутри класса. Можно объявить static int x; в классе и написать int A::x = 5; вне класса. В C++17 также допустимо inline static int x = 5;."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p-a-073",
+  "title": "Дополнительная задача A-73",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\ntemplate<typename T>\nint f(T& x) {\nstd::cout << 1;\nreturn 0;\n}\ndouble f(int x) {\nstd::cout << 2;\nreturn 0.5;\n}\nint main() {\nint x = f(0);\ndouble y = f(0.0);\nstd::cout << x << y;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "2200.5"
+  },
+  "hints": [
+    "Какие аргументы может принимать неконстантная ссылка T&?"
+  ],
+  "explanation": "Неконстантная ссылка T& не может привязаться к числам 0 и 0.0. Поэтому в обоих вызовах выбирается обычная f(int), печатающая 2 и возвращающая 0.5. При записи в int x дробная часть отбрасывается, а double y сохраняет 0.5. Итог: 2200.5."
+}

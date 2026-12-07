@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('builder filters, validates, runs a finite round and restores it',async({page})=>{
  await page.goto('train/custom/');
- await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 75');
+ await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 115');
  await expect(page.getByRole('combobox',{name:'Сложность',exact:true})).toHaveValue('all');
  await expect(page.getByRole('combobox',{name:'Подбор задач',exact:true})).toHaveValue('random');
  await expect(page.getByRole('combobox',{name:'Режим',exact:true})).toHaveValue('practice');

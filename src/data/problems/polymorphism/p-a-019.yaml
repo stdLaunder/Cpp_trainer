@@ -1,0 +1,23 @@
+{
+  "id": "p-a-019",
+  "title": "Дополнительная задача A-19",
+  "topic": "polymorphism",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nstruct Base {\nvirtual void f() const { std::cout << 1; }\n};\nstruct Derived: public Base {\nvoid f() override { std::cout << 2; }\n};\nint main() {\nDerived d;\nd.f();\nBase& b = d;\nb.f();\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-override",
+    "lines": [
+      6
+    ]
+  },
+  "hints": [
+    "Сравни объявления f целиком."
+  ],
+  "explanation": "В Base метод f объявлен с const, а в Derived — без него. Это разные методы. override требует, чтобы метод действительно переопределял виртуальный метод базы, поэтому возникает ошибка."
+}

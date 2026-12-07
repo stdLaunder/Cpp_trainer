@@ -50,6 +50,9 @@ export const ceReasons = [
   {id:'uninitialized-reference',label:'Ссылка не инициализирована'},
   {id:'nonstatic-member',label:'Обращение к нестатическому члену без объекта'},
   {id:'static-member-initializer',label:'Инициализация статического поля в списке конструктора'},
+  {id:'invalid-static-initializer',label:'Недопустимая инициализация статического поля в классе'},
+  {id:'static-method-cv',label:'Статический метод объявлен с const / volatile'},
+  {id:'nonconstant-template-argument',label:'Аргумент шаблона не является константным выражением'},
   {id:'return-type-mismatch',label:'Несовместимый возвращаемый тип виртуального метода'},
   {id:'static-assert',label:'Невыполненный static_assert'},
 ] as const;

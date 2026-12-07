@@ -1,0 +1,23 @@
+{
+  "id": "p-a-087",
+  "title": "Дополнительная задача A-87",
+  "topic": "rule-of-three",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nclass String {\nprivate:\n    int sz;\n    char* data;\npublic:\n    String(int sz) {\n        this->sz = sz;\n        data = new char[sz];\n    }\n    ~String() {\n        delete[] data;\n    }\n};\nint main() {\n    String s1(10);\n    String s2 = s1;\n    s1 = s2;\n}\n",
+  "answer": {
+    "verdict": "UB",
+    "reason": "double-free",
+    "lines": [
+      12
+    ]
+  },
+  "hints": [
+    "Что именно копируется при обычном копировании указателя?"
+  ],
+  "explanation": "Класс владеет массивом, но не определяет копирование и присваивание. Операции, созданные компилятором, копируют указатель data, а не сам массив. В итоге оба объекта пытаются удалить один и тот же массив; второе удаление даёт UB."
+}

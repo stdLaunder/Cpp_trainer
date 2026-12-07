@@ -1,0 +1,20 @@
+{
+  "id": "p-a-053",
+  "title": "Дополнительная задача A-53",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nvoid f(int* p) {\np = new int(3);\n    delete p;\n}\nint main() {\nint x = 5;\nint* px = &x;\nf(px);\nstd::cout << *px;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "5"
+  },
+  "hints": [
+    "Подумай, изменится ли сам px при присваивании параметру p."
+  ],
+  "explanation": "В f указатель p передаётся по значению. Изменяется только его локальная копия; выделенный в f объект затем удаляется. Указатель px в main по-прежнему указывает на x, равный 5."
+}

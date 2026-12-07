@@ -1,0 +1,26 @@
+{
+  "id": "p-a-083",
+  "title": "Дополнительная задача A-83",
+  "topic": "inheritance",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nstruct Base {\n    virtual void f() { std::cout << 1; }\n};\n\nstruct Derived: public Base {\n    void f() override { std::cout << 2; }\n};\n\nint main() {\n    Derived d;\n    Base& b = d;\n    Derived& dd = b;\n    d.f(), b.f(), dd.f();\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-conversion",
+    "lines": [
+      13
+    ],
+    "reasonAliases": [
+      "invalid-reference-binding"
+    ]
+  },
+  "hints": [
+    "В каком направлении разрешено неявное преобразование ссылок при наследовании?"
+  ],
+  "explanation": "Из Derived& можно неявно получить Base&, но обратное преобразование не разрешено автоматически. Даже если b сейчас ссылается на Derived, для обратного преобразования нужен явный cast."
+}

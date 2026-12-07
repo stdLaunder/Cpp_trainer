@@ -1,0 +1,26 @@
+{
+  "id": "p-a-020",
+  "title": "Дополнительная задача A-20",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\ntemplate<typename T>\nvoid f(int x) {\nstd::cout << 1;\n}\ntemplate<typename T, typename U>\nvoid f(T x) {\nstd::cout << 2;\n}\nint main() {\nint x = 0;\nfloat y = x;\ndouble z = y;\nf(x), f(y), f(z);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "template-deduction-failure",
+    "lines": [
+      14
+    ],
+    "reasonAliases": [
+      "no-matching-overload"
+    ]
+  },
+  "hints": [
+    "Можно ли узнать все параметры шаблона по переданному аргументу?"
+  ],
+  "explanation": "В первом шаблоне T нигде не используется в типе параметра функции. Во втором из аргумента можно вывести T, но нельзя вывести U. Ни один вызов не сообщает недостающий тип, поэтому подходящей функции нет."
+}

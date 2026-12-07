@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the imported archive's syntax and defined outputs; never execute UB."""
+"""Verify archive and additional practice syntax and defined outputs; never execute UB."""
 import argparse
 import concurrent.futures
 import json
@@ -50,6 +50,12 @@ def main():
         assert sum(r["points"] for r in exam["problems"]) == points, exam["id"]
         refs.extend(r["id"] for r in exam["problems"])
     assert len(refs)==len(set(refs))==74 and set(refs)==set(problems)
+    # Extra practice tasks are checked independently of archive references.
+    for path in sorted((ROOT/"src/data/problems").rglob("p-*.yaml")):
+        p = json.loads(path.read_text(encoding="utf-8"))
+        if p["id"] in problems:
+            raise ValueError("Duplicate ID: "+p["id"])
+        problems[p["id"]] = p
     errors = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         futures = {pool.submit(verify,args.compiler,p):p["id"] for p in problems.values()}
