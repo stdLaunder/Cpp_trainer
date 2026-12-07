@@ -3,5 +3,117 @@ import Base from '../layouts/Base.astro';
 import {catalog} from '../engine/catalog';
 const {problems,exams}=await catalog();
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const modes=[
+  {path:'/train/custom/',title:'Конструктор тренировок',description:'Собери свою тренировку: темы, сложность, количество задач, способ подбора и формат. Можно устроить пробную контрольную на время.'},
+  {path:'/train/adaptive/',title:'Адаптивная тренировка',description:'Бесконечная серия случайных задач. Чем чаще ошибаешься в теме, тем чаще она встречается. После верных ответов её приоритет уменьшается.'},
+  {path:'/train/',title:'По темам',description:'Выбери конкретную тему и отработай её без таймера. Подходит, если знаешь, в чём пока не уверен.'},
+  {path:'/train/all/',title:'Все задачи',description:'Весь банк в одной тренировке. Тема скрыта до проверки, чтобы не подсказывать решение. Можно свободно переходить между задачами.'},
+  {path:'/exams/',title:'Архив контрольных',description:'Оригинальные варианты прошлых лет: «Контрольная» с таймером и результатами после сдачи или «Разбор» с проверкой каждой задачи без ограничения времени.'},
+  {path:'/statistics/',title:'Прогресс',description:'Точность, освоенные задачи, серии правильных ответов и ошибки по темам. Здесь можно перейти к повторению задач, в которых ошибся.'},
+];
 ---
-<Base><p class="eyebrow">BETA / C++</p><h1>Предскажи поведение программы</h1><p>UB, CE, RE или корректный вывод? Тренируйся перед контрольной.</p><div class="cards"><a class="panel" href={base+'/train/custom/'}><h2>Конструктор тренировок</h2><p>Темы, сложность, количество задач и пробная контрольная</p></a><a class="panel" href={base+'/train/adaptive/'}><h2>Адаптивная тренировка</h2><p>Случайные задачи с упором на слабые темы</p></a><a class="panel" href={base+'/train/'}><h2>По темам</h2><p>{problems.length} задач</p></a><a class="panel" href={base+'/train/all/'}><h2>Все задачи</h2><p>Смешанная тренировка</p></a><a class="panel" href={base+'/exams/'}><h2>Архив контрольных</h2><p>{exams.length} вариантов</p></a><a class="panel" href={base+'/statistics/'}><h2>Прогресс</h2><p>История попыток</p></a></div></Base>
+<Base>
+  <p class="eyebrow">C++ / ПЕРВЫЙ СЕМЕСТР</p>
+  <h1>Предскажи поведение программы</h1>
+  <p class="home-intro">Тренажёр для подготовки к контрольной по C++. Читай код, определяй, что произойдёт при компиляции и запуске, и разбирай ошибки. В банке — <strong>{problems.length} задач</strong> и <strong>{exams.length} архивных варианта</strong> контрольных.</p>
+  <section aria-labelledby="home-modes">
+    <h2 id="home-modes" class="home-section-title">Выбери режим</h2>
+    <div class="cards home-modes">
+      {modes.map(mode=><a class="panel home-mode" href={base+mode.path}><h3>{mode.title} <span aria-hidden="true">→</span></h3><p>{mode.description}</p></a>)}
+    </div>
+  </section>
+  <section class="panel student-guide" aria-labelledby="student-guide-title">
+    <h2 id="student-guide-title">Как пользоваться тренажёром</h2>
+    <div class="guide-columns">
+      <section>
+        <h3>1. Определи вердикт</h3>
+        <dl class="guide-verdicts">
+          <div><dt><kbd>1</kbd> <strong>UB</strong></dt><dd>Undefined Behavior — неопределённое поведение.</dd></div>
+          <div><dt><kbd>2</kbd> <strong>CE</strong></dt><dd>Compilation Error — программа не компилируется.</dd></div>
+          <div><dt><kbd>3</kbd> <strong>RE</strong></dt><dd>Runtime Error — аварийное завершение, не являющееся UB.</dd></div>
+          <div><dt><kbd>4</kbd> <strong>OK</strong></dt><dd>Программа корректна; предскажи её вывод.</dd></div>
+        </dl>
+        <p>Если UB случайно приводит к падению программы, это всё равно UB, а не RE. Ориентируйся на указанный в задаче стандарт C++ и дополнительные условия.</p>
+      </section>
+      <section>
+        <h3>2. Заполни ответ</h3>
+        <p>Для OK введи точный вывод программы, включая пробелы и переносы строк. Если программа ничего не выводит, оставь поле пустым. Один завершающий перевод строки не влияет на проверку.</p>
+        <p>Для UB, CE и RE объясни причину ошибки. В обычной тренировке можно выбрать причину из списка, если это разрешено условием. Нажми на номер строки кода, чтобы указать место ошибки (необязательно).</p>
+        <p>Некоторые задачи с OK тоже требуют объяснения. В тренировке при необходимости воспользуйся подсказкой.</p>
+      </section>
+      <section>
+        <h3>3. Проверь себя</h3>
+        <p>Нажми «Проверить», чтобы увидеть вердикт, эталонный ответ и разбор. Свободный текст не оценивается автоматически: сравни объяснение с эталоном и выбери «Обоснование верно» или «Нужно повторить».</p>
+        <p>Самооценка учитывается в прогрессе, но не отменяет ошибки автоматической проверки. Если не уверен в ответе, лучше отметь, что задачу нужно повторить.</p>
+      </section>
+      <section>
+        <h3>4. Перемещайся между задачами</h3>
+        <dl class="guide-shortcuts">
+          <div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Выбор вердикта.</dd></div>
+          <div><dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Проверить ответ в тренировке (на macOS — Cmd + Enter).</dd></div>
+          <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Предыдущая и следующая задача в режимах со списком задач.</dd></div>
+        </dl>
+        <p>В последовательной случайной или адаптивной тренировке стрелка вправо работает после проверки; возврата к предыдущей задаче нет. В полях ввода стрелки работают как обычно. Нерешённую задачу можно пропустить кнопкой.</p>
+      </section>
+    </div>
+    <details class="guide-details">
+      <summary>Как настроить свою тренировку?</summary>
+      <p>В <a class="mode-link" href={base+'/train/custom/'}>конструкторе</a> выбери одну или несколько тем, уровень сложности (1–5 звёзд), количество задач и способ подбора: случайный, адаптивный или только незакрытые ошибки. Адаптивный подбор в конструкторе учитывает и предыдущие попытки. Можно включить обязательное развёрнутое обоснование даже для OK.</p>
+      <p>Для обычной тренировки доступны конечная серия без повторений или бесконечная серия (кроме подбора только по ошибкам). Для пробной контрольной установи количество задач и время. В пробной контрольной набор фиксируется заранее, а проверка выполняется после сдачи.</p>
+      <p>Кнопка «К настройкам» завершает текущую сессию; уже проверенные ответы остаются в прогрессе.</p>
+    </details>
+    <details class="guide-details">
+      <summary>Как проходят контрольные и начисляются баллы?</summary>
+      <p>В архиве можно выбрать «Контрольная» или «Разбор». В контрольной нажми «Начать», решай задачи в любом порядке и сдавай работу кнопкой «Сдать». Если время закончится, работа сдастся автоматически. Таймер не останавливается при перезагрузке или закрытии страницы. Подсказки и ответы до сдачи недоступны.</p>
+      <p>Половина баллов за задачу начисляется за вердикт, оставшаяся половина — за правильный вывод (OK) или обоснование ошибки. Если для OK нужно объяснение, вывод и объяснение дают по четверти баллов. Неверно указанная строка ошибки не позволяет получить баллы за обоснование; пропуск необязательной строки не штрафуется. После сдачи оцени свои развёрнутые ответы, чтобы получить итоговый балл.</p>
+      <p>Это тренировочная шкала, а не официальные критерии преподавателя. В пробной контрольной из конструктора каждая задача стоит максимум 1 балл. Режим разбора не имеет таймера и сохраняется отдельно от контрольной.</p>
+    </details>
+    <details class="guide-details">
+      <summary>Как читать статистику и повторять ошибки?</summary>
+      <p>В разделе <a class="mode-link" href={base+'/statistics/'}>«Прогресс»</a> видны все проверенные попытки: точность, количество освоенных задач, серии правильных ответов, слабые темы и типичные причины ошибок. Задача считается освоенной, если последняя попытка полностью верна. Ответы, ожидающие самооценки, не входят в точность.</p>
+      <p>Неверная попытка добавляет задачу в список ошибок. Чтобы убрать её оттуда, нужно решить задачу полностью правильно. Нажми «Повторить ошибки» в разделе прогресса или выбери соответствующий подбор в конструкторе.</p>
+    </details>
+  </section>
+  <section class="panel student-guide home-plan" aria-labelledby="home-plan-title">
+    <h2 id="home-plan-title">С чего начать подготовку?</h2>
+    <ol>
+      <li>Реши несколько задач по темам, в которых чувствуешь себя неуверенно.</li>
+      <li>Перейди к адаптивной тренировке или собери случайную серию в конструкторе.</li>
+      <li>Пройди архивную контрольную на время, затем сравни ответы с разбором.</li>
+      <li>Открой «Прогресс» и повтори задачи, в которых ошибся.</li>
+    </ol>
+    <p class="review-note"><strong>Важно:</strong> прогресс и черновики сохраняются в текущем браузере, без аккаунта. Они не синхронизируются между устройствами и могут исчезнуть при очистке данных сайта. Тренажёр не запускает твой код: он проверяет ответы по подготовленным эталонам.</p>
+  </section>
+</Base>
+<style>
+  .home-intro{max-width:76ch}
+  .home-section-title{font-size:1.35rem;margin-top:28px;margin-bottom:0}
+  .home-modes{margin-top:12px}
+  .home-mode h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:1.12rem;margin:0 0 8px}
+  .home-mode h3 span{color:var(--accent)}
+  .home-mode p{color:var(--muted);margin:0;font-size:.94rem}
+  .home-mode:hover{text-decoration:none;border-color:var(--accent)}
+  .home-mode:hover h3{text-decoration:underline}
+  .home-mode:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .student-guide{margin:24px 0}
+  .student-guide h2{margin:0 0 16px;font-size:1.35rem}
+  .guide-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+  .guide-columns h3{margin:0 0 10px;font-size:1.03rem}
+  .guide-columns p,.guide-details p,.home-plan li,.home-plan p{font-size:.92rem;line-height:1.6}
+  .guide-columns p{margin:8px 0}
+  .guide-verdicts,.guide-shortcuts{margin:0}
+  .guide-verdicts div,.guide-shortcuts div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+  .guide-shortcuts div{grid-template-columns:9rem minmax(0,1fr)}
+  .guide-verdicts dd,.guide-shortcuts dd{margin:0;line-height:1.5}
+  .guide-details{border-top:1px solid var(--border);padding:14px 0}
+  .guide-details:first-of-type{margin-top:18px}
+  .guide-details:last-child{padding-bottom:0}
+  .guide-details summary{cursor:pointer;font-weight:600;line-height:1.5}
+  .guide-details summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .guide-details p{margin:12px 0 0}
+  .home-plan ol{padding-left:22px;margin:0 0 18px}
+  .home-plan li{padding:3px 0}
+  .home-plan p{margin-bottom:0}
+  @media(max-width:760px){.guide-columns{grid-template-columns:1fr;gap:22px}}
+  @media(max-width:360px){.guide-shortcuts div{grid-template-columns:1fr;gap:4px}}
+</style>
