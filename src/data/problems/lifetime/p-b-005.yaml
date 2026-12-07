@@ -1,0 +1,20 @@
+{
+  "id": "p-b-005",
+  "title": "Дополнительная задача B-05",
+  "topic": "lifetime",
+  "tags": [
+    "practice",
+    "collection-b"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    A() {\n        std::cout << 1;\n    }\n\n    A(const A&) {\n        std::cout << 2;\n    }\n\n    ~A() {\n        std::cout << 3;\n    }\n};\n\nconst A& f() {\n    static A a;\n    return a;\n}\n\nint main() {\n    const A& x = f();\n    const A& y = f();\n\n    std::cout << 4;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "143"
+  },
+  "hints": [
+    "Сколько раз создаётся локальный объект с static?"
+  ],
+  "explanation": "Статический локальный объект a создаётся один раз при первом вызове f и печатает 1. Оба вызова возвращают ссылку на один и тот же объект; копирования нет. main печатает 4, затем при завершении программы уничтожается статический a и печатается 3."
+}

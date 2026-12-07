@@ -1,0 +1,20 @@
+{
+  "id": "p-b-011",
+  "title": "Дополнительная задача B-11",
+  "topic": "inheritance",
+  "tags": [
+    "practice",
+    "collection-b"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    A()  { std::cout << 1; }\n    ~A() { std::cout << 2; }\n};\n\nstruct Base {\n    Base()  { std::cout << 3; }\n    ~Base() { std::cout << 4; }\n};\n\nstruct B : Base {\n    A a;\n\n    B()  { std::cout << 5; }\n    ~B() { std::cout << 6; }\n};\n\nint main() {\n    {\n        B b;\n        std::cout << 7;\n    }\n\n    std::cout << 8;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "31576248"
+  },
+  "hints": [
+    "База, поля и тело конструктора выполняются в определённом порядке."
+  ],
+  "explanation": "При создании B сначала создаётся базовая часть Base (3), затем поле a (1), затем выполняется тело B() (5). Печатается 7. При выходе из блока сначала выполняется тело ~B() (6), затем уничтожается a (2), затем Base (4). После блока печатается 8."
+}

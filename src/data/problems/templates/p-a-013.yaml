@@ -1,0 +1,26 @@
+{
+  "id": "p-a-013",
+  "title": "Дополнительная задача A-13",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\ntemplate <typename T>\nstruct A {\n  T x;\n  A(T x): x(x) {}\n  A& operator=(T x) {\n    this->x = x;\n    return *this;\n  }\n};\nint main() {\n  A<int> ai(0);\n  A<double> ad(1);\n  ai = ad;\n  ad = 2;\n  std::cout << ai.x << ad.x;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "no-matching-overload",
+    "lines": [
+      14
+    ],
+    "reasonAliases": [
+      "invalid-conversion"
+    ]
+  },
+  "hints": [
+    "Сравни типы ai и ad."
+  ],
+  "explanation": "A<int> и A<double> — разные типы. Для ai нет оператора присваивания, принимающего A<double>: оператор из int и обычное копирующее присваивание здесь не подходят."
+}

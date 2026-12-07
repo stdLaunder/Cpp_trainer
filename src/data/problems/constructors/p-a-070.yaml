@@ -1,0 +1,20 @@
+{
+  "id": "p-a-070",
+  "title": "Дополнительная задача A-70",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nclass A {\npublic:\nA() { std::cout << 0; }\nA(const A&) { std::cout << 1; }\nA& operator=(const A&) { std::cout << 2; return *this; }\n~A() { std::cout << 3; }\n};\nint main() {\nA a;\nA b = a;\na = b;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "01233"
+  },
+  "hints": [
+    "Отличай создание нового объекта от присваивания существующему."
+  ],
+  "explanation": "A a вызывает конструктор по умолчанию (0). A b = a создаёт новый объект копированием (1). a = b присваивает уже существующему объекту (2). В конце уничтожаются b и a (33)."
+}

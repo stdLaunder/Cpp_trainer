@@ -1,0 +1,24 @@
+{
+  "id": "p-a-071",
+  "title": "Дополнительная задача A-71",
+  "topic": "inheritance",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nclass A {\nprivate:\nint a = 0;\n};\nclass B : public A {\nprivate:\nint b = 0;\npublic:\nB(int aa, int bb) {\na = aa;\nb = bb;\n}\nvoid print() {\nstd::cout << a << b;\n}\n};\nint main() {\nB b(1, 2);\nb.print();\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "access-violation",
+    "lines": [
+      11,
+      15
+    ]
+  },
+  "hints": [
+    "Вспомни разницу между private и protected."
+  ],
+  "explanation": "Поле a объявлено private в A. Наследование не даёт B прямого доступа к приватным полям базы. И присваивание a = aa, и вывод a в print недопустимы."
+}

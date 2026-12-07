@@ -1,0 +1,23 @@
+{
+  "id": "p-a-049",
+  "title": "Дополнительная задача A-49",
+  "topic": "polymorphism",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nstruct Base {\nvoid f() { std::cout << 1; }\nvoid g() { std::cout << 3; }\n};\nstruct Derived: public Base {\nvoid f() override { std::cout << 2; }\nvoid g() { std::cout << 4; }\n};\nint main() {\nDerived d;\nd.f();\nd.g();\nstatic_cast<Base&>(d).f();\nstatic_cast<Base&>(d).g();\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-override",
+    "lines": [
+      7
+    ]
+  },
+  "hints": [
+    "Проверь, объявлена ли f в базе как virtual."
+  ],
+  "explanation": "В Base метод f не виртуальный. Метод наследника не может переопределить его в смысле виртуальных функций. Поэтому override у Derived::f недопустим."
+}

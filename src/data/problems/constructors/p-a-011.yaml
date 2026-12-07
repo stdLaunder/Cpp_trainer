@@ -1,0 +1,20 @@
+{
+  "id": "p-a-011",
+  "title": "Дополнительная задача A-11",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nclass A {\npublic:\n  A() { std::cout << 0; }\n  ~A() { std::cout << 3; }\n};\nint main() {\n  A a;\n  A b = a;\n  a = b;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "033"
+  },
+  "hints": [
+    "Какие операции компилятор может создать сам?"
+  ],
+  "explanation": "Создание a вызывает конструктор и печатает 0. Копирующий конструктор для b и оператор присваивания сгенерированы компилятором и ничего не выводят. При выходе из main уничтожаются b и a, поэтому печатается 33."
+}

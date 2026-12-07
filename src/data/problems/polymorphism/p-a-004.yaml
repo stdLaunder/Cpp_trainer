@@ -1,0 +1,20 @@
+{
+  "id": "p-a-004",
+  "title": "Дополнительная задача A-04",
+  "topic": "polymorphism",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nstruct Base {\n  virtual void f() { std::cout << 1; }\n};\nstruct Derived: public Base {\n  virtual void f() { std::cout << 2; }\n};\nint main() {\n  Derived d;\n  d.f();\n  Base b = d;\n  b.f();\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "21"
+  },
+  "hints": [
+    "b — ссылка на d или самостоятельный объект?"
+  ],
+  "explanation": "d.f() вызывает Derived::f и печатает 2. Base b = d создаёт самостоятельный объект Base, копируя только базовую часть. Поэтому b.f() вызывает Base::f и печатает 1. Это называется срезкой объекта."
+}

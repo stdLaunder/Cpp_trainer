@@ -1,0 +1,26 @@
+{
+  "id": "p-b-015",
+  "title": "Дополнительная задача B-15",
+  "topic": "lifetime",
+  "tags": [
+    "practice",
+    "collection-b"
+  ],
+  "difficulty": 5,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x = 5;\n\n    ~A() {\n        std::cout << 1;\n    }\n};\n\nconst A& f(const A& a) {\n    return a;\n}\n\nint main() {\n    const A& a = f(A{});\n\n    std::cout << a.x;\n}\n",
+  "answer": {
+    "verdict": "UB",
+    "reason": "dangling-reference",
+    "lines": [
+      18
+    ],
+    "reasonAliases": [
+      "invalid-lifetime"
+    ]
+  },
+  "hints": [
+    "Проследи, когда заканчивается время жизни объекта, созданного в аргументе f."
+  ],
+  "explanation": "Временный A передаётся в f по константной ссылке. Он существует до конца выражения const A& a = f(A{});, после чего уничтожается. Возвращение ссылки из функции не продлевает его жизнь ещё раз. При чтении a.x объект уже уничтожен, это UB."
+}

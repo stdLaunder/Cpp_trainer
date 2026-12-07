@@ -1,0 +1,26 @@
+{
+  "id": "p-b-018",
+  "title": "Дополнительная задача B-18",
+  "topic": "lifetime",
+  "tags": [
+    "practice",
+    "collection-b"
+  ],
+  "difficulty": 5,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x = 5;\n\n    ~A() {\n        std::cout << 1;\n    }\n};\n\nconst int& f(const int& x) {\n    return x;\n}\n\nint main() {\n    const int& r = f(A{}.x);\n\n    std::cout << r;\n}\n",
+  "answer": {
+    "verdict": "UB",
+    "reason": "dangling-reference",
+    "lines": [
+      18
+    ],
+    "reasonAliases": [
+      "invalid-lifetime"
+    ]
+  },
+  "hints": [
+    "Сравни прямую привязку ссылки к полю с получением ссылки через функцию."
+  ],
+  "explanation": "В f передаётся ссылка на поле временного A. После завершения выражения const int& r = f(A{}.x); временный объект уничтожается. Возврат ссылки из функции не продлевает его время жизни. При выводе r происходит чтение уже уничтоженного поля, это UB."
+}

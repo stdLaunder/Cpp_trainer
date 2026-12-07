@@ -1,0 +1,20 @@
+{
+  "id": "p-b-001",
+  "title": "Дополнительная задача B-01",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-b"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\ntemplate <typename T>\nvoid f(T) {\n    std::cout << 1;\n}\n\ntemplate <typename T>\nvoid f(T*) {\n    std::cout << 2;\n}\n\nvoid f(const int*) {\n    std::cout << 3;\n}\n\nint main() {\n    int x = 0;\n    const int cx = 0;\n\n    f(&x);\n    f(&cx);\n    f(nullptr);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "231"
+  },
+  "hints": [
+    "Сравни преобразования аргументов и помни, что nullptr имеет отдельный тип."
+  ],
+  "explanation": "Для &x лучше подходит шаблон f(T*) с T = int: обычная f(const int*) потребовала бы добавить const. Для &cx обе перегрузки подходят точно, и обычная функция предпочтительнее шаблонной. nullptr имеет собственный тип, не тип указателя; вывод T для f(T*) не удаётся, а f(T) подходит без преобразования. Печатается 231."
+}

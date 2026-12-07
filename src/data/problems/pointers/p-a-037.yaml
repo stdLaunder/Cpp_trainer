@@ -1,0 +1,23 @@
+{
+  "id": "p-a-037",
+  "title": "Дополнительная задача A-37",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nint& sqr(int x) {\nreturn x * x;\n}\nint main() {\nint x = 2;\nint y = sqr(x);\nstd::cout << y;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-reference-binding",
+    "lines": [
+      3
+    ]
+  },
+  "hints": [
+    "Сравни тип возвращаемого значения с выражением после return."
+  ],
+  "explanation": "Функция возвращает int&, но x * x — вычисленное число, а не переменная int. Неконстантная ссылка не может привязаться к такому результату."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p-a-068",
+  "title": "Дополнительная задача A-68",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nint main() {\nint x = 5;\nint& rx = x;\nint* px = &x;\nint* prx = &rx;\nstd::cout << static_cast<int>(px == prx);\nint y = 10;\nrx = y;\nprx = &rx;\nstd::cout << static_cast<int>(px == prx);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "11"
+  },
+  "hints": [
+    "Можно ли поменять объект, на который ссылается уже созданная ссылка?"
+  ],
+  "explanation": "rx — другое имя переменной x, поэтому &rx == &x. Присваивание rx = y копирует значение y в x, но не перенаправляет ссылку. Оба сравнения адресов истинны."
+}

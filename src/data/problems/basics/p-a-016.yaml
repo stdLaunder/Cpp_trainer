@@ -1,0 +1,23 @@
+{
+  "id": "p-a-016",
+  "title": "Дополнительная задача A-16",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nint main() {\nint x = 1;\nconst int& cx = 2;\nint y = 3;\n(y > 0 ? x : cx) = y;\nstd::cout << x << cx << y;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "const-violation",
+    "lines": [
+      6
+    ]
+  },
+  "hints": [
+    "Посмотри на тип результата тернарного оператора, а не только на выбранную ветку."
+  ],
+  "explanation": "В одной ветке тернарного оператора стоит неконстантный x, в другой — константная ссылка cx. Результат имеет константный тип, даже если фактически выбрана ветка x. Присваивать ему нельзя."
+}

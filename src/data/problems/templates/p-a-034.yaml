@@ -1,0 +1,20 @@
+{
+  "id": "p-a-034",
+  "title": "Дополнительная задача A-34",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\ntemplate <typename T, int N>\nclass Array {\nprivate:\nT arr[N];\npublic:\nvoid assign(int index, const T& value) {\narr[index] = value;\n}\nT& get(int index) {\nreturn arr[index];\n}\n};\nint main() {\nArray<int, 10> a;\na.assign(5, 3.14);\nstd::cout << a.get(5);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "3"
+  },
+  "hints": [
+    "Подставь int вместо T в объявлении assign."
+  ],
+  "explanation": "У Array<int, 10> тип T равен int. При передаче 3.14 в assign число преобразуется к int, дробная часть отбрасывается. В массив записывается 3, которое и выводится."
+}

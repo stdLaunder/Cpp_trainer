@@ -1,0 +1,24 @@
+{
+  "id": "p-a-088",
+  "title": "Дополнительная задача A-88",
+  "topic": "polymorphism",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\nstruct Base {\n    virtual void f() { std::cout << 0; }\n};\nstruct Derived: public Base {\n    virtual void f(int x) { std::cout << x; }\n};\nint main() {\n    Derived d;\n    d.f();\n    Base& b = d;\n    b.f(1);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "no-matching-overload",
+    "lines": [
+      10,
+      12
+    ]
+  },
+  "hints": [
+    "Сначала найди доступные функции по имени и типу объекта, затем проверяй аргументы."
+  ],
+  "explanation": "Объявление f(int) в Derived скрывает имя f из Base. Поэтому d.f() без аргументов не подходит. Через Base& b виден только метод Base::f() без параметров, поэтому b.f(1) тоже не компилируется."
+}

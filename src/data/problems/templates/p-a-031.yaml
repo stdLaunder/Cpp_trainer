@@ -1,0 +1,23 @@
+{
+  "id": "p-a-031",
+  "title": "Дополнительная задача A-31",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-a"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\ntemplate <typename T, int N>\nclass Array {\nprivate:\nT arr[N];\npublic:\nvoid assign(int index, const T& value) {\narr[index] = value;\n}\nT& get(int index) {\nreturn arr[index];\n}\n};\nint main() {\nint sz = 10;\nArray<int, sz> a;\na.assign(5, 1);\nstd::cout << a.get(5);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "nonconstant-template-argument",
+    "lines": [
+      16
+    ]
+  },
+  "hints": [
+    "Когда компилятор должен знать размер массива внутри Array?"
+  ],
+  "explanation": "Второй параметр шаблона N должен быть известен при компиляции. sz — обычная локальная переменная int, даже если она сейчас равна 10. Её нельзя использовать как аргумент этого шаблона. Например, const int sz = 10; исправило бы проблему."
+}
