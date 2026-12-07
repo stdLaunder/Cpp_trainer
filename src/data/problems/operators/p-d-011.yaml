@@ -1,0 +1,20 @@
+{
+  "id": "p-d-011",
+  "title": "Дополнительная задача D-11",
+  "topic": "operators",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x;\n    A& operator++(int) {\n        ++x;\n        return *this;\n    }\n};\nint main() {\n    A a{1};\n    A& b = a++;\n    ++b.x;\n    std::cout << a.x << b.x;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "33"
+  },
+  "hints": [
+    "Посмотри на возвращаемый тип operator++(int)."
+  ],
+  "explanation": "Перегруженный постфиксный ++ работает так, как написано в его теле. Здесь он увеличивает a.x до 2 и возвращает ссылку на a. b является другим именем a, поэтому ++b.x увеличивает то же поле до 3. Вывод: 33."
+}

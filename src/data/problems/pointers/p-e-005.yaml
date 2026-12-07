@@ -1,0 +1,20 @@
+{
+  "id": "p-e-005",
+  "title": "Дополнительная задача E-05",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-e"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nvoid f(int& a, const int& b) {\n  std::cout << b;\n  a = 1;\n  std::cout << b;\n}\n\nint main(){\n  int x = 0;\n  f(x, x);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "01"
+  },
+  "hints": [
+    "Указывают ли a и b на разные объекты?"
+  ],
+  "explanation": "Обе ссылки привязаны к x. Сначала b читает 0. Через неконстантную ссылку a можно изменить x на 1, после чего b читает новое значение 1. const запрещает изменение через b, но не делает сам x константным."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p-d-005",
+  "title": "Дополнительная задача D-05",
+  "topic": "polymorphism",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct B {\n    B() { f(); }\n    virtual void f() { std::cout << 'B'; }\n    virtual ~B() { f(); }\n};\nstruct D : B {\n    D() { f(); }\n    void f() override { std::cout << 'D'; }\n    ~D() { f(); }\n};\nint main() {\n    D d;\n    d.f();\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "BDDDB"
+  },
+  "hints": [
+    "Отследи, какая часть объекта создаётся или уничтожается в каждый момент."
+  ],
+  "explanation": "Конструктор B вызывает B::f, поскольку часть D ещё не создана. Конструктор D, вызов в main и деструктор D вызывают D::f. Когда выполняется деструктор B, часть D уже разрушена, поэтому вызывается B::f. Получается BDDDB."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p-e-003",
+  "title": "Дополнительная задача E-03",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-e"
+  ],
+  "difficulty": 1,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint main() {\n\n  int x = 5;\n  int& rx = x;\n  int* px = &x;\n  int* prx = &rx;\n\n  std::cout << (px == prx);\n  ++*px;\n  std::cout << (*px == *prx);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "11"
+  },
+  "hints": [
+    "Какой адрес возвращает &rx?"
+  ],
+  "explanation": "rx — другое имя x, поэтому &rx и &x дают один адрес. px и prx указывают на один int. После ++*px обе операции разыменования читают то же значение. Оба сравнения истинны."
+}

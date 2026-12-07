@@ -1,0 +1,20 @@
+{
+  "id": "p-d-009",
+  "title": "Дополнительная задача D-09",
+  "topic": "rule-of-three",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x;\n    A& operator=(const A& a) {\n        x = a.x + 1;\n        return *this;\n    }\n};\nint main() {\n    A a{1}, b{2}, c{3};\n    a = b = c;\n    std::cout << a.x << b.x << c.x;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "543"
+  },
+  "hints": [
+    "В каком порядке выполняются вложенные присваивания?"
+  ],
+  "explanation": "Сначала выполняется b = c: b.x становится 4. Оператор возвращает ссылку на b. Затем выполняется a = b: a.x становится 5. c не меняется. Вывод: 543."
+}

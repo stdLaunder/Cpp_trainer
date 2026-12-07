@@ -1,0 +1,20 @@
+{
+  "id": "p-d-018",
+  "title": "Дополнительная задача D-18",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\ntemplate<class T>\nvoid f(T a, T b) {\n    std::cout << a + b;\n}\nint main() {\n    f<int>(1, 2.9);\n    std::cout << ' ';\n    f<double>(1, 2.9);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "3 3.9"
+  },
+  "hints": [
+    "Подставь явно заданный T в типы обоих параметров."
+  ],
+  "explanation": "T указан явно. В первом вызове оба параметра имеют тип int, поэтому 2.9 преобразуется в 2 и сумма равна 3. Во втором оба параметра double, сумма равна 3.9. Между результатами печатается пробел."
+}

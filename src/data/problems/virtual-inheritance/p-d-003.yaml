@@ -1,0 +1,23 @@
+{
+  "id": "p-d-003",
+  "title": "Дополнительная задача D-03",
+  "topic": "virtual-inheritance",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {};\nstruct B : virtual A {};\nstruct C : A {};\nstruct D : B, C {};\nint main() {\n    D d;\n    A* p = &d;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "ambiguous-base",
+    "lines": [
+      9
+    ]
+  },
+  "hints": [
+    "Нарисуй схему наследования и посчитай объекты A."
+  ],
+  "explanation": "В объекте D два разных объекта A: виртуальная база через B и обычная база через C. При преобразовании &d в A* нельзя однозначно выбрать один из них. Поэтому возникает CE."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p-d-012",
+  "title": "Дополнительная задача D-12",
+  "topic": "operators",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x;\n};\nA make(int n) {\n    std::cout << n;\n    return A{n};\n}\nbool operator&&(A a, A b) {\n    std::cout << 2;\n    return a.x && b.x;\n}\nint main() {\n    std::cout << (make(0) && make(1));\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "0120"
+  },
+  "hints": [
+    "Сравни встроенный && и перегруженный оператор."
+  ],
+  "explanation": "Перегруженный && здесь является вызовом функции, поэтому оба аргумента вычисляются. При записи через оператор && в C++17 сначала вычисляется левый аргумент (0), затем правый (1). Тело оператора печатает 2 и возвращает false, которое выводится как 0. Итог: 0120."
+}

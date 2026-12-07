@@ -1,0 +1,23 @@
+{
+  "id": "p-d-016",
+  "title": "Дополнительная задача D-16",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nvoid f(int* p) {\n    std::cout << 1;\n}\nvoid f(int (&a)[3]) {\n    std::cout << 2;\n}\nint main() {\n    int a[3] = {1, 2, 3};\n    f(a);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "ambiguous-overload",
+    "lines": [
+      11
+    ]
+  },
+  "hints": [
+    "Подходят ли обе перегрузки для массива из трёх int?"
+  ],
+  "explanation": "Первая перегрузка принимает указатель на первый элемент массива. Вторая принимает ссылку на сам массив. Обе подходят, и при выборе перегрузки преобразование массива в указатель имеет тот же ранг, что и точное соответствие. Ни одна функция не лучше другой, поэтому CE."
+}

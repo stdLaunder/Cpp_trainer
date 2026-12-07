@@ -1,0 +1,23 @@
+{
+  "id": "p-e-004",
+  "title": "Дополнительная задача E-04",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-e"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nclass C {\n private:\n  int a = 5;\n  \n public:\n  static void f() { std::cout << ++a; }\n  void g() { f(); }\n};\n\nint main() {\n  C c;\n  c.g();\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "nonstatic-member",
+    "lines": [
+      8
+    ]
+  },
+  "hints": [
+    "Есть ли у статического метода this?"
+  ],
+  "explanation": "Статический метод f не связан с конкретным экземпляром C и не имеет this. Поле a нестатическое, поэтому обратиться к нему без объекта нельзя. Вызов статического метода из g сам по себе допустим."
+}

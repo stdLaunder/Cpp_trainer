@@ -1,0 +1,20 @@
+{
+  "id": "p-d-017",
+  "title": "Дополнительная задача D-17",
+  "topic": "templates",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\ntemplate<class T>\nstruct A {\n    static int f() { return 1; }\n};\ntemplate<class T>\nstruct A<T*> {\n    static int f() { return 2; }\n};\ntemplate<class T>\nstruct A<const T*> {\n    static int f() { return 3; }\n};\nint main() {\n    std::cout << A<int>::f()\n              << A<int*>::f()\n              << A<const int*>::f();\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "123"
+  },
+  "hints": [
+    "Выбирай наиболее специальный подходящий шаблон класса."
+  ],
+  "explanation": "Для int подходит общий шаблон A, для int* — специализация A<T*>, для const int* — наиболее специальный вариант A<const T*>. Поэтому три вызова возвращают 1, 2 и 3."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p-d-010",
+  "title": "Дополнительная задача D-10",
+  "topic": "rule-of-three",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x;\n    int& r;\n    A(int n) : x(n), r(x) {}\n};\nint main() {\n    A a(1);\n    A b = a;\n    b.r = 7;\n    b.x = 9;\n    std::cout << a.x << b.x << b.r;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "797"
+  },
+  "hints": [
+    "К какому объекту привязывается b.r при копировании?"
+  ],
+  "explanation": "Неявный копирующий конструктор копирует x, а поле-ссылку b.r привязывает к тому же объекту, что и a.r, то есть к a.x. Поэтому b.r = 7 меняет a.x, а b.x = 9 меняет отдельное поле b. Вывод: 797."
+}

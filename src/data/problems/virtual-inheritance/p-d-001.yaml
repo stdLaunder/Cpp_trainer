@@ -1,0 +1,20 @@
+{
+  "id": "p-d-001",
+  "title": "Дополнительная задача D-01",
+  "topic": "virtual-inheritance",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x;\n    A(int n) : x(n) { std::cout << n; }\n};\nstruct B : virtual A {\n    B() : A(1) { std::cout << 4; }\n};\nstruct C : virtual A {\n    C() : A(2) { std::cout << 5; }\n};\nstruct D : B, C {\n    D() : A(3) { std::cout << 6; }\n};\nint main() {\n    D d;\n    std::cout << d.x;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "34563"
+  },
+  "hints": [
+    "Кто инициализирует общую виртуальную базу?"
+  ],
+  "explanation": "Виртуальную базу A создаёт конструктор D, поэтому сначала печатается 3. Затем выполняются конструкторы B и C в порядке наследования (4 и 5), затем тело D() (6). В D один общий объект A, его x равен 3. Итог: 34563."
+}
