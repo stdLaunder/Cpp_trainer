@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nint main() {\nint x = 0;\nint y = 0;\nx = (y = 1);\n(x = 2) = y;\n(x = y) = 3;\nstd::cout << x << y;\n}\n",
+  "code": "#include <iostream>\nint main() {\n    int x = 0;\n    int y = 0;\n    x = (y = 1);\n    (x = 2) = y;\n    (x = y) = 3;\n    std::cout << x << y;\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "31"

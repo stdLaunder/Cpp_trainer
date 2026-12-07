@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nvoid f(int* p) {\np = new int(3);\n    delete p;\n}\nint main() {\nint x = 5;\nint* px = &x;\nf(px);\nstd::cout << *px;\n}\n",
+  "code": "#include <iostream>\nvoid f(int* p) {\n    p = new int(3);\n    delete p;\n}\nint main() {\n    int x = 5;\n    int* px = &x;\n    f(px);\n    std::cout << *px;\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "5"

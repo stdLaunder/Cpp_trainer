@@ -8,7 +8,7 @@
   ],
   "difficulty": 3,
   "standard": "cpp17",
-  "code": "#include <iostream>\nstruct Base {\nint x = 1;\nvirtual void f() { std::cout << x; }\n};\nstruct Derived: public Base {\nint y = 2;\nvoid f() override { std::cout << y; }\n};\nint main() {\nBase b;\nb.f();\nstatic_cast<Derived&>(b).f();\n}\n",
+  "code": "#include <iostream>\nstruct Base {\n    int x = 1;\n    virtual void f() { std::cout << x; }\n};\nstruct Derived: public Base {\n    int y = 2;\n    void f() override { std::cout << y; }\n};\nint main() {\n    Base b;\n    b.f();\n    static_cast<Derived&>(b).f();\n}\n",
   "answer": {
     "verdict": "UB",
     "reason": "invalid-downcast",

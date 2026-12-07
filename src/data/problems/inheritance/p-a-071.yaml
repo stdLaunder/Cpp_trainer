@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nclass A {\nprivate:\nint a = 0;\n};\nclass B : public A {\nprivate:\nint b = 0;\npublic:\nB(int aa, int bb) {\na = aa;\nb = bb;\n}\nvoid print() {\nstd::cout << a << b;\n}\n};\nint main() {\nB b(1, 2);\nb.print();\n}\n",
+  "code": "#include <iostream>\nclass A {\nprivate:\n    int a = 0;\n};\nclass B : public A {\nprivate:\n    int b = 0;\npublic:\n    B(int aa, int bb) {\n        a = aa;\n        b = bb;\n    }\n    void print() {\n        std::cout << a << b;\n    }\n};\nint main() {\n    B b(1, 2);\n    b.print();\n}\n",
   "answer": {
     "verdict": "CE",
     "reason": "access-violation",

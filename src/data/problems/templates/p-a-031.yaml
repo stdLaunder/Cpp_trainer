@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\ntemplate <typename T, int N>\nclass Array {\nprivate:\nT arr[N];\npublic:\nvoid assign(int index, const T& value) {\narr[index] = value;\n}\nT& get(int index) {\nreturn arr[index];\n}\n};\nint main() {\nint sz = 10;\nArray<int, sz> a;\na.assign(5, 1);\nstd::cout << a.get(5);\n}\n",
+  "code": "#include <iostream>\ntemplate <typename T, int N>\nclass Array {\nprivate:\n    T arr[N];\npublic:\n    void assign(int index, const T& value) {\n        arr[index] = value;\n    }\n    T& get(int index) {\n        return arr[index];\n    }\n};\nint main() {\n    int sz = 10;\n    Array<int, sz> a;\n    a.assign(5, 1);\n    std::cout << a.get(5);\n}\n",
   "answer": {
     "verdict": "CE",
     "reason": "nonconstant-template-argument",

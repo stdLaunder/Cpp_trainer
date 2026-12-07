@@ -8,7 +8,7 @@
   ],
   "difficulty": 4,
   "standard": "cpp17",
-  "code": "#include <iostream>\ntemplate <typename T>\nvoid foo(T x, T y) {\nstd::cout << (x & y);\n}\ntemplate <typename T>\nvoid foo(T x, double y) {\nstd::cout << (x ^ static_cast<int>(y));\n}\nvoid foo(double x, int y) {\nstd::cout << (static_cast<int>(x) | y);\n}\nint main() {\nint x = 25;\ndouble y = 36.6;\nfoo(x, y);\n}\n",
+  "code": "#include <iostream>\ntemplate <typename T>\nvoid foo(T x, T y) {\n    std::cout << (x & y);\n}\ntemplate <typename T>\nvoid foo(T x, double y) {\n    std::cout << (x ^ static_cast<int>(y));\n}\nvoid foo(double x, int y) {\n    std::cout << (static_cast<int>(x) | y);\n}\nint main() {\n    int x = 25;\n    double y = 36.6;\n    foo(x, y);\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "61"

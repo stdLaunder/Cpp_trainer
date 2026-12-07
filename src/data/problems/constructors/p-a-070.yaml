@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nclass A {\npublic:\nA() { std::cout << 0; }\nA(const A&) { std::cout << 1; }\nA& operator=(const A&) { std::cout << 2; return *this; }\n~A() { std::cout << 3; }\n};\nint main() {\nA a;\nA b = a;\na = b;\n}\n",
+  "code": "#include <iostream>\nclass A {\npublic:\n    A() { std::cout << 0; }\n    A(const A&) { std::cout << 1; }\n    A& operator=(const A&) { std::cout << 2; return *this; }\n    ~A() { std::cout << 3; }\n};\nint main() {\n    A a;\n    A b = a;\n    a = b;\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "01233"

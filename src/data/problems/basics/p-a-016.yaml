@@ -8,7 +8,7 @@
   ],
   "difficulty": 3,
   "standard": "cpp17",
-  "code": "#include <iostream>\nint main() {\nint x = 1;\nconst int& cx = 2;\nint y = 3;\n(y > 0 ? x : cx) = y;\nstd::cout << x << cx << y;\n}\n",
+  "code": "#include <iostream>\nint main() {\n    int x = 1;\n    const int& cx = 2;\n    int y = 3;\n    (y > 0 ? x : cx) = y;\n    std::cout << x << cx << y;\n}\n",
   "answer": {
     "verdict": "CE",
     "reason": "const-violation",

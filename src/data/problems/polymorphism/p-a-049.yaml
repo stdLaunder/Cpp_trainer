@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nstruct Base {\nvoid f() { std::cout << 1; }\nvoid g() { std::cout << 3; }\n};\nstruct Derived: public Base {\nvoid f() override { std::cout << 2; }\nvoid g() { std::cout << 4; }\n};\nint main() {\nDerived d;\nd.f();\nd.g();\nstatic_cast<Base&>(d).f();\nstatic_cast<Base&>(d).g();\n}\n",
+  "code": "#include <iostream>\nstruct Base {\n    void f() { std::cout << 1; }\n    void g() { std::cout << 3; }\n};\nstruct Derived: public Base {\n    void f() override { std::cout << 2; }\n    void g() { std::cout << 4; }\n};\nint main() {\n    Derived d;\n    d.f();\n    d.g();\n    static_cast<Base&>(d).f();\n    static_cast<Base&>(d).g();\n}\n",
   "answer": {
     "verdict": "CE",
     "reason": "invalid-override",

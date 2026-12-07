@@ -8,7 +8,7 @@
   ],
   "difficulty": 4,
   "standard": "cpp17",
-  "code": "#include <iostream>\nclass C {\nprivate:\nint field = 0;\nC() {\nfield = 1;\nstd::cout << \"C \" << field << '\\n';\n}\npublic:\nC(int x) {\nC();\nstd::cout << \"C \" << field << '\\n';\nfield = x;\n}\n~C() {\nstd::cout << \"~C \" << field << '\\n';\n}\n};\nint main() {\nC c(2);\n}\n",
+  "code": "#include <iostream>\nclass C {\nprivate:\n    int field = 0;\n    C() {\n        field = 1;\n        std::cout << \"C \" << field << '\\n';\n    }\npublic:\n    C(int x) {\n        C();\n        std::cout << \"C \" << field << '\\n';\n        field = x;\n    }\n    ~C() {\n        std::cout << \"~C \" << field << '\\n';\n    }\n};\nint main() {\n    C c(2);\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "C 1\n~C 1\nC 0\n~C 2\n"

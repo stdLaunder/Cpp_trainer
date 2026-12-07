@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nint& sqr(int x) {\nreturn x * x;\n}\nint main() {\nint x = 2;\nint y = sqr(x);\nstd::cout << y;\n}\n",
+  "code": "#include <iostream>\nint& sqr(int x) {\n    return x * x;\n}\nint main() {\n    int x = 2;\n    int y = sqr(x);\n    std::cout << y;\n}\n",
   "answer": {
     "verdict": "CE",
     "reason": "invalid-reference-binding",
