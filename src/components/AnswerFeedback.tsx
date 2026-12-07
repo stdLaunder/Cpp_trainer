@@ -1,11 +1,11 @@
 import type {Problem,Response,Result} from '../engine/types';
 import {acceptedOutputs} from '../engine/checker';
 import {reasonLabel} from '../engine/reasons';
-interface Props {problem:Problem;response?:Response;result:Result|null;review?:boolean;onReview:(value:boolean)=>void;onRetry?:()=>void}
+interface Props {problem:Problem;response?:Response;result:Result|null;review?:boolean;reviewTracked?:boolean;onReview:(value:boolean)=>void;onRetry?:()=>void}
 function CheckRow({label,value}:{label:string;value:boolean|null|undefined}){
  return <li className={value===true?'check-good':value===false?'check-bad':'check-neutral'}><span>{label}</span><strong>{value===true?'Верно':value===false?'Неверно':'Не проверено'}</strong></li>;
 }
-export default function AnswerFeedback({problem,response,result,review,onReview,onRetry}:Props){
+export default function AnswerFeedback({problem,response,result,review,reviewTracked,onReview,onRetry}:Props){
  const answer=problem.answer;
  const manual=result?.verdictCorrect===true&&(answer.verdict==='OK'?!!answer.requireExplanation&&result.outputCorrect===true:result.reasonCorrect==null);
  const canReview=!!(response?.explanation.trim()||(response?.reasonMode==='guided'&&response.reasonId));
@@ -39,7 +39,7 @@ export default function AnswerFeedback({problem,response,result,review,onReview,
       <button className="secondary" aria-pressed={review===true} onClick={()=>onReview(true)}>Обоснование верно</button>
       <button className="secondary" aria-pressed={review===false} onClick={()=>onReview(false)}>Нужно повторить</button>
     </div>
-    {review!==undefined&&<p className="review-note">Самооценка: {review?'верно':'нужно повторить'}. Автоматическая статистика не изменяется.</p>}
+    {review!==undefined&&<p className="review-note">Самооценка: {review?'верно':'нужно повторить'}. {reviewTracked&&result?.detailsCorrect===null?'Самооценка учтена в прогрессе.':'Автоматический результат не изменён.'}</p>}
   </section>}
   {onRetry&&<button className="secondary" onClick={onRetry}>Повторить</button>}
  </div>;

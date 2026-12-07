@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Problem, Response, Verdict, Exam } from '../engine/types';
 import type { HighlightedCode } from '../engine/highlight';
 import { check } from '../engine/checker';
-import { saveAttempt } from '../engine/storage';
+import { saveAttempt,reviewAttempt } from '../engine/storage';
 import { canSubmit, nextIndex, taskStatus, type TaskStatus } from '../engine/navigation';
 import CodeViewer from './CodeViewer';
 import {advanceAdaptive,completedCount,outcomeFor,restoreAdaptive,type AdaptiveState} from '../engine/adaptive';
@@ -24,10 +24,10 @@ const statusLabels: Record<TaskStatus,string> = {
 
 type State = {
   index:number; responses:Record<string,Response>; submitted:string[];
-  finished:boolean; deadline:number|null; hints:Record<string,number>; skipped:string[]; reviews:Record<string,boolean>; adaptive:AdaptiveState|null;
+  finished:boolean; deadline:number|null; hints:Record<string,number>; skipped:string[]; reviews:Record<string,boolean>; adaptive:AdaptiveState|null; attemptIds:Record<string,string>;
 };
 const initial = ():State => ({
-  index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{}, adaptive:null,
+  index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{}, adaptive:null, attemptIds:{},
 });
 
 interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean; adaptive?:boolean }
@@ -81,11 +81,12 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   function finish(){
     if(s.finished||finishing.current)return;
     finishing.current=true;
+    const attemptIds:Record<string,string>={};
     for(const problem of problems){
       const answer=s.responses[problem.id];
-      if(answer)saveAttempt({problemId:problem.id,response:answer,result:check(problem.answer,answer,{allowGuided:false}),timestamp:Date.now()});
+      if(answer)attemptIds[problem.id]=saveAttempt({problemId:problem.id,response:answer,result:check(problem.answer,answer,{allowGuided:false}),timestamp:Date.now(),mode:'exam'});
     }
-    setS(old=>({...old,finished:true}));
+    setS(old=>({...old,finished:true,attemptIds}));
   }
   useEffect(()=>{
     if(exam&&s.deadline&&now>=s.deadline&&!s.finished)finish();
@@ -102,8 +103,8 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   }
   function submit(){
     if(!p||!response||!submitEnabled)return;
-    saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now()});
-    setS(old=>({...old,submitted:[...old.submitted,p.id],skipped:old.skipped.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}));
+    const attemptId=saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now(),mode:'training'});
+    setS(old=>({...old,submitted:[...old.submitted,p.id],attemptIds:{...old.attemptIds,[p.id]:attemptId},skipped:old.skipped.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}));
   }
   function advance(){
     if(!adaptive||!active||!s.adaptive||!p)return;
@@ -237,7 +238,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
           </div>
         </>}
         {visible&&<AnswerFeedback problem={p} response={response} result={result}
-          review={s.reviews[p.id]} onReview={value=>setS(old=>({...old,reviews:{...old.reviews,[p.id]:value}}))}
+          review={s.reviews[p.id]} reviewTracked={!!s.attemptIds[p.id]} onReview={value=>{const id=s.attemptIds[p.id];if(id)reviewAttempt(id,value);setS(old=>({...old,reviews:{...old.reviews,[p.id]:value}}));}}
           onRetry={exam||adaptive?undefined:()=>setS(old=>({...old,submitted:old.submitted.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}))}/>}
 
       </article>
