@@ -1,0 +1,23 @@
+{
+  "id": "p-c-008",
+  "title": "Дополнительная задача C-08",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct Foo {\n    explicit Foo(int) { std::cout << \"1\"; }\n    Foo(double) { std::cout << \"2\"; }\n};\n\nvoid bar(Foo) {}\n\nint main() {\n    bar({5});\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "explicit-constructor",
+    "lines": [
+      11
+    ]
+  },
+  "hints": [
+    "Какой конструктор подходит лучше и разрешено ли использовать его в bar({5})?"
+  ],
+  "explanation": "При передаче {5} выбирается наиболее подходящий конструктор Foo(int), поскольку 5 — int. Но такая передача аргумента не разрешает использовать explicit-конструктор. Поэтому возникает CE, а Foo(double) не выбирается вместо него. Вызов bar(Foo{5}) был бы допустим."
+}

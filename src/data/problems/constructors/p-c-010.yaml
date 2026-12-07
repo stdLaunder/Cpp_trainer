@@ -1,0 +1,23 @@
+{
+  "id": "p-c-010",
+  "title": "Дополнительная задача C-10",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct Foo {\n    int x;\n};\n\nint main() {\n    const Foo f;\n    std::cout << f.x;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "uninitialized-const-object",
+    "lines": [
+      8
+    ]
+  },
+  "hints": [
+    "Что происходит с полем x при объявлении const Foo f?"
+  ],
+  "explanation": "Объект f объявлен как const, но его поле x ничем не инициализируется. Такое создание константного объекта без подходящей инициализации запрещено. Ошибка возникает уже при объявлении f, а не при чтении x. Например, const Foo f{}; было бы корректно."
+}

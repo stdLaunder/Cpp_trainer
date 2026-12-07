@@ -1,0 +1,23 @@
+{
+  "id": "p-c-005",
+  "title": "Дополнительная задача C-05",
+  "topic": "operators",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    operator int() const {\n        std::cout << 1;\n        return 0;\n    }\n};\n\nvoid f(short) {\n    std::cout << 2;\n}\n\nvoid f(long) {\n    std::cout << 3;\n}\n\nint main() {\n    A a;\n    f(a);\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "ambiguous-overload",
+    "lines": [
+      20
+    ]
+  },
+  "hints": [
+    "Сравни преобразования, необходимые для f(short) и f(long)."
+  ],
+  "explanation": "Для обеих перегрузок сначала нужно преобразовать A в int через operator int(). Затем int преобразуется либо в short, либо в long. Ни одна из этих перегрузок не лучше другой, поэтому возникает CE. Сам operator int() не успевает выполниться."
+}

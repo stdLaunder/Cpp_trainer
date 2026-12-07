@@ -1,0 +1,23 @@
+{
+  "id": "p-c-002",
+  "title": "Дополнительная задача C-02",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct Foo {\n    int y;\n    int x;\n    Foo(int v) : x(v), y(x + 1) {}\n};\n\nint main() {\n    Foo f(5);\n    std::cout << f.y << \" \" << f.x;\n}\n",
+  "answer": {
+    "verdict": "UB",
+    "reason": "uninitialized-read",
+    "lines": [
+      6
+    ]
+  },
+  "hints": [
+    "Сравни порядок объявления полей с порядком в списке инициализации."
+  ],
+  "explanation": "Поля создаются в порядке объявления в классе, а не в порядке списка инициализации. Сначала вычисляется x + 1 для y, хотя x ещё не инициализирован. Чтение такого int — UB."
+}

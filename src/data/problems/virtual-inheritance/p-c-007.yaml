@@ -1,0 +1,23 @@
+{
+  "id": "p-c-007",
+  "title": "Дополнительная задача C-07",
+  "topic": "virtual-inheritance",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    A(int x) { std::cout << x; }\n};\n\nstruct B : virtual A {\n    B() : A(1) {}\n};\n\nstruct C : B {\n    C() : B() {}\n};\n\nint main() {\n    C c;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "no-default-constructor",
+    "lines": [
+      12
+    ]
+  },
+  "hints": [
+    "Кто создаёт виртуальную базу при конструировании C?"
+  ],
+  "explanation": "За инициализацию виртуальной базы A отвечает конструктор самого производного класса C. При создании C запись A(1) в конструкторе B не используется. Конструктор C не указывает, как создать A, поэтому требуется A(), которого нет."
+}

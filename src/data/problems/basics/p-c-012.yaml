@@ -1,0 +1,20 @@
+{
+  "id": "p-c-012",
+  "title": "Дополнительная задача C-12",
+  "topic": "basics",
+  "tags": [
+    "practice",
+    "collection-c"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct X {\n    void f(long) {\n        std::cout << \"L\";\n    }\n\n    void f(int) {\n        std::cout << \"I\";\n    }\n};\n\nint main() {\n    X x;\n    short n = 1;\n    x.f(n);\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "I"
+  },
+  "hints": [
+    "Сравни правила преобразования short в int и long."
+  ],
+  "explanation": "Преобразование short в int называется целочисленным продвижением. Оно предпочтительнее обычного преобразования short в long. Поэтому выбирается f(int) и печатается I."
+}
