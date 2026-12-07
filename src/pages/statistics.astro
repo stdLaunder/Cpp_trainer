@@ -1,5 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Statistics from '../components/Statistics';
+import {catalog} from '../engine/catalog';
+import {problemMeta} from '../engine/progress';
+const {problems}=await catalog();
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 ---
-<Base><h1>Прогресс</h1><Statistics client:load/></Base>
+<Base title="Прогресс · C++ Trainer"><h1>Прогресс</h1><Statistics client:load problems={problems.map(problemMeta)} base={base}/></Base>

@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import MistakePractice from '../../components/MistakePractice';
+import {catalog} from '../../engine/catalog';
+import {highlight} from '../../engine/highlight';
+const {problems}=await catalog();
+const highlighted=await Promise.all(problems.map(p=>highlight(p.code)));
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<Base title="Работа над ошибками"><h1>Работа над ошибками</h1><MistakePractice client:load problems={problems} highlighted={highlighted} base={base}/></Base>
