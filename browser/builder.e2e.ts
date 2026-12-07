@@ -1,0 +1,38 @@
+import {test,expect} from '@playwright/test';
+test('builder filters, validates, runs a finite round and restores it',async({page})=>{
+ await page.goto('train/custom/');
+ await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 75');
+ await page.getByRole('button',{name:'Снять все',exact:true}).click();
+ await expect(page.getByRole('button',{name:/Создать тренировку/})).toBeDisabled();
+ await page.getByRole('checkbox',{name:/Виртуальное наследование/}).check();
+ await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 1');
+ await page.getByRole('button',{name:'Все доступные',exact:true}).click();
+ await page.getByRole('button',{name:/Создать тренировку/}).click();
+ await expect(page.getByRole('heading',{name:'Исходный код'})).toBeVisible();
+ await expect(page.getByTestId('problem-topic')).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Исходный код'})).toBeVisible();
+ await page.getByRole('button',{name:'Пропустить',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Тренировка завершена'})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Тренировка завершена'})).toBeVisible();
+});
+test('custom exam has timer, no early feedback and a fixed score maximum',async({page})=>{
+ await page.goto('train/custom/');
+ await page.getByRole('button',{name:'Снять все',exact:true}).click();
+ await page.getByRole('checkbox',{name:/Виртуальное наследование/}).check();
+ await page.getByRole('button',{name:'Все доступные',exact:true}).click();
+ await page.getByLabel('Режим',{exact:true}).selectOption('exam');
+ await page.getByLabel('Время, минут').fill('15');
+ await page.getByRole('button',{name:/Создать тренировку/}).click();
+ await expect(page.getByText(/15 минут · 1 задач · максимум 1 баллов/)).toBeVisible();
+ await page.getByRole('button',{name:'Начать',exact:true}).click();
+ await expect(page.getByLabel('Оставшееся время')).toBeVisible();
+ await page.getByRole('radio',{name:/OK/}).check();
+ await expect(page.getByRole('button',{name:/Проверить/})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('radio',{name:/OK/})).toBeChecked();
+ page.on('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Сдать',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Результаты контрольной'})).toBeVisible();
+});

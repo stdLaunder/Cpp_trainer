@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import TrainingBuilder from '../../components/TrainingBuilder';
+import {catalog} from '../../engine/catalog';
+import {highlight} from '../../engine/highlight';
+const {problems}=await catalog();
+const highlighted=await Promise.all(problems.map(p=>highlight(p.code)));
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+---
+<Base title="Конструктор тренировок"><h1>Конструктор тренировок</h1><p>Собери собственную тренировку или пробную контрольную из существующего банка задач.</p><TrainingBuilder client:load problems={problems} highlighted={highlighted} base={base}/></Base>
