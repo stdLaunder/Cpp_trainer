@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nint main() {\nint x = 0;\n++x = 1;\nx++ = 2;\n(x = 3)++;\n++(x = 4);\nstd::cout << x;\n}\n",
+  "code": "#include <iostream>\nint main() {\n    int x = 0;\n    ++x = 1;\n    x++ = 2;\n    (x = 3)++;\n    ++(x = 4);\n    std::cout << x;\n}\n",
   "answer": {
     "verdict": "CE",
     "reason": "invalid-operator",

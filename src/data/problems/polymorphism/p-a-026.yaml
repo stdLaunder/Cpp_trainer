@@ -8,7 +8,7 @@
   ],
   "difficulty": 3,
   "standard": "cpp17",
-  "code": "#include <iostream>\nstruct Base {\nvirtual void f() const { std::cout << 1; }\n};\nstruct Derived: public Base {\nvirtual void f() { std::cout << 2; }\n};\nint main() {\nDerived d;\nd.f();\nBase& b = d;\nb.f();\n}\n",
+  "code": "#include <iostream>\nstruct Base {\n    virtual void f() const { std::cout << 1; }\n};\nstruct Derived: public Base {\n    virtual void f() { std::cout << 2; }\n};\nint main() {\n    Derived d;\n    d.f();\n    Base& b = d;\n    b.f();\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "21"

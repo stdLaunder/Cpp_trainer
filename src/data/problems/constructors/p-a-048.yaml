@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nstruct A {\nint x = 5;\nstatic void f(int y) {\nstd::cout << \"f\" << y;\n}\nvoid g() {\nf(++x);\n}\nvoid g() const {\nf(x);\n}\n};\nint main() {\nA a;\na.g();\nconst A& aa = a;\naa.g();\n}\n",
+  "code": "#include <iostream>\nstruct A {\n    int x = 5;\n    static void f(int y) {\n        std::cout << \"f\" << y;\n    }\n    void g() {\n        f(++x);\n    }\n    void g() const {\n        f(x);\n    }\n};\nint main() {\n    A a;\n    a.g();\n    const A& aa = a;\n    aa.g();\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "f6f6"

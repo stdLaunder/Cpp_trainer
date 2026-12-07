@@ -8,7 +8,7 @@
   ],
   "difficulty": 3,
   "standard": "cpp17",
-  "code": "#include <iostream>\nint main() {\nint x = 0;\nint y = 1;\nint z = 2;\nstd::cout << (\n(z > 0 ? ++x : y++) = z\n);\nstd::cout << x << y << z;\n}\n",
+  "code": "#include <iostream>\nint main() {\n    int x = 0;\n    int y = 1;\n    int z = 2;\n    std::cout << (\n        (z > 0 ? ++x : y++) = z\n    );\n    std::cout << x << y << z;\n}\n",
   "answer": {
     "verdict": "CE",
     "reason": "invalid-operator",

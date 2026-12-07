@@ -8,7 +8,7 @@
   ],
   "difficulty": 4,
   "standard": "cpp17",
-  "code": "#include <iostream>\ntemplate<typename T>\nint f(T& x) {\nstd::cout << 1;\nreturn 0;\n}\ndouble f(int x) {\nstd::cout << 2;\nreturn 0.5;\n}\nint main() {\nint x = f(0);\ndouble y = f(0.0);\nstd::cout << x << y;\n}\n",
+  "code": "#include <iostream>\ntemplate<typename T>\nint f(T& x) {\n    std::cout << 1;\n    return 0;\n}\ndouble f(int x) {\n    std::cout << 2;\n    return 0.5;\n}\nint main() {\n    int x = f(0);\n    double y = f(0.0);\n    std::cout << x << y;\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "2200.5"

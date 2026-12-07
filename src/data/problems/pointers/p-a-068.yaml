@@ -8,7 +8,7 @@
   ],
   "difficulty": 2,
   "standard": "cpp17",
-  "code": "#include <iostream>\nint main() {\nint x = 5;\nint& rx = x;\nint* px = &x;\nint* prx = &rx;\nstd::cout << static_cast<int>(px == prx);\nint y = 10;\nrx = y;\nprx = &rx;\nstd::cout << static_cast<int>(px == prx);\n}\n",
+  "code": "#include <iostream>\nint main() {\n    int x = 5;\n    int& rx = x;\n    int* px = &x;\n    int* prx = &rx;\n    std::cout << static_cast<int>(px == prx);\n    int y = 10;\n    rx = y;\n    prx = &rx;\n    std::cout << static_cast<int>(px == prx);\n}\n",
   "answer": {
     "verdict": "OK",
     "stdout": "11"

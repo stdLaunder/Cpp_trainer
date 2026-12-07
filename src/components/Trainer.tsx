@@ -128,13 +128,25 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   }
   useEffect(()=>{
     function keydown(e:KeyboardEvent){
-      if(!active||visible||e.repeat||e.isComposing)return;
+      if(e.defaultPrevented||!ready||!p||e.repeat||e.isComposing)return;
       const target=e.target;
       const editable=target instanceof HTMLElement&&(target.isContentEditable||!!target.closest('input, textarea, select'));
       if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&submitEnabled&&!e.altKey){
         e.preventDefault();submit();return;
       }
       if(editable||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        if(adaptive){
+          // A random session only retains the current task. Do not silently skip drafts.
+          if(e.key==='ArrowRight'&&active&&visible){e.preventDefault();advance();}
+        }else if(!exam||s.deadline||s.finished){
+          const next=s.index+(e.key==='ArrowRight'?1:-1);
+          e.preventDefault();
+          if(next>=0&&next<problems.length)go(next);
+        }
+        return;
+      }
+      if(!active||visible)return;
       const index=Number(e.key)-1;
       if(/^[1-4]$/.test(e.key)){e.preventDefault();edit({verdict:verdicts[index]});}
     }
@@ -246,18 +258,19 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
       </article>
     </div>
     {adaptive?<div className="trainer-footer adaptive-footer">
-      {!visible?<button className="secondary" onClick={advance}>Пропустить</button>:<button onClick={advance}>Следующая задача →</button>}
+      {!visible?<button className="secondary" onClick={advance}>Пропустить</button>:<button aria-keyshortcuts="ArrowRight" title="Стрелка вправо" onClick={advance}>Следующая задача →</button>}
     </div>:<div className="trainer-footer">
-      <button className="secondary" disabled={s.index===0} onClick={()=>go(s.index-1)}>← Назад</button>
+      <button className="secondary" aria-keyshortcuts="ArrowLeft" title="Стрелка влево" disabled={s.index===0} onClick={()=>go(s.index-1)}>← Назад</button>
       <div className="footer-actions">
         {active&&!visible&&<button className="secondary" onClick={skip}>Пропустить</button>}
-        <button disabled={s.index===problems.length-1} onClick={()=>go(s.index+1)}>Далее →</button>
+        <button aria-keyshortcuts="ArrowRight" title="Стрелка вправо" disabled={s.index===problems.length-1} onClick={()=>go(s.index+1)}>Далее →</button>
         {exam&&!s.finished&&<button onClick={()=>{if(window.confirm('Завершить контрольную?'))finish();}}>Сдать</button>}
         {exam&&s.finished&&<button onClick={()=>{if(window.confirm('Начать новый вариант? Текущий результат будет сброшен.'))reset();}}>Начать заново</button>}
         {archiveReview&&<button className="secondary" onClick={()=>{if(window.confirm('Сбросить текущий разбор?'))reset();}}>Начать разбор заново</button>}
       </div>
     </div>
     }
+    {(!adaptive||visible)&&<p className="review-note keyboard-note">{adaptive?'→ — следующая задача после проверки.':'← / → — переход между задачами.'} В полях ввода стрелки работают как обычно.</p>}
     {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>{const r=s.responses[q.id];return !!r&&check(q.answer,r,{allowGuided:false}).verdictCorrect;}).length}/{problems.length}. Свободные обоснования оцениваются самостоятельно.</p>}
   </section>;
 }
