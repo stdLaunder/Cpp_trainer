@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('builder filters, validates, runs a finite round and restores it',async({page})=>{
  await page.goto('train/custom/');
- await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 127');
+ await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 150');
  await expect(page.getByRole('combobox',{name:'Сложность',exact:true})).toHaveValue('all');
  await expect(page.getByRole('combobox',{name:'Подбор задач',exact:true})).toHaveValue('random');
  await expect(page.getByRole('combobox',{name:'Режим',exact:true})).toHaveValue('practice');
@@ -9,7 +9,7 @@ test('builder filters, validates, runs a finite round and restores it',async({pa
  await page.getByRole('button',{name:'Снять все',exact:true}).click();
  await expect(page.getByRole('button',{name:/Создать тренировку/})).toBeDisabled();
  await page.getByRole('checkbox',{name:/Виртуальное наследование/}).check();
- await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 2');
+ await expect(page.getByTestId('builder-available')).toHaveText('Доступно задач: 6');
  await page.getByRole('spinbutton',{name:'Количество задач',exact:true}).fill('1');
  await page.getByRole('button',{name:/Создать тренировку/}).click();
  await expect(page.getByRole('heading',{name:'Исходный код'})).toBeVisible();

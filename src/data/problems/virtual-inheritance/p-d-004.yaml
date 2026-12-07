@@ -1,0 +1,23 @@
+{
+  "id": "p-d-004",
+  "title": "Дополнительная задача D-04",
+  "topic": "virtual-inheritance",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    virtual void f() {}\n};\nstruct B : virtual A {\n    void f() override {}\n};\nstruct C : virtual A {\n    void f() override {}\n};\nstruct D : B, C {};\nint main() {\n    D d;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "multiple-final-overriders",
+    "lines": [
+      12
+    ]
+  },
+  "hints": [
+    "Сколько реализаций f претендует на вызов через общую базу?"
+  ],
+  "explanation": "У D одна общая виртуальная база A. Методы B::f и C::f переопределяют одну и ту же виртуальную функцию, но ни один из них не имеет преимущества. D должен определить свой f(). Ошибка есть уже при определении D, даже если функцию не вызывают."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "p-d-008",
+  "title": "Дополнительная задача D-08",
+  "topic": "rule-of-three",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int* p;\n    A(int x) : p(new int(x)) {}\n    A(const A& a) : p(new int(*a.p)) {}\n    A& operator=(const A& a) {\n        delete p;\n        int x = *a.p;\n        p = new int(x);\n        return *this;\n    }\n    ~A() { delete p; }\n};\nint main() {\n    A a(1);\n    a = a;\n}\n",
+  "answer": {
+    "verdict": "UB",
+    "reason": "use-after-free",
+    "lines": [
+      9
+    ]
+  },
+  "hints": [
+    "Что происходит, если this и &a совпадают?"
+  ],
+  "explanation": "При a = a параметр a внутри оператора ссылается на тот же объект, что и this. После delete p указатель a.p тоже указывает на освобождённую память. Чтение *a.p приводит к UB. Можно проверять самоприсваивание или сохранять значение до удаления."
+}

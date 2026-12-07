@@ -1,0 +1,23 @@
+{
+  "id": "p-d-015",
+  "title": "Дополнительная задача D-15",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint main() {\n    int x = 1;\n    int* p = &x;\n    const int** q = &p;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-conversion",
+    "lines": [
+      6
+    ]
+  },
+  "hints": [
+    "Что можно было бы присвоить выражению *q, если бы преобразование разрешалось?"
+  ],
+  "explanation": "Из int* можно неявно получить const int*, но преобразование int** в const int** запрещено. Иначе через q можно было бы записать в p адрес действительно константного int, а затем попытаться изменить этот объект через p. Поэтому объявление q не компилируется."
+}

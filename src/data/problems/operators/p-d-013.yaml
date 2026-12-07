@@ -1,0 +1,26 @@
+{
+  "id": "p-d-013",
+  "title": "Дополнительная задача D-13",
+  "topic": "operators",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 3,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct A {\n    int x;\n    A(int n) : x(n) {}\n    A operator+(const A& a) const {\n        return A(x + a.x);\n    }\n};\nint main() {\n    A a(3);\n    std::cout << (a + 2).x;\n    std::cout << (2 + a).x;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "invalid-operator",
+    "lines": [
+      13
+    ],
+    "reasonAliases": [
+      "no-matching-overload"
+    ]
+  },
+  "hints": [
+    "У какого объекта должен вызываться метод operator+?"
+  ],
+  "explanation": "a + 2 вызывает метод a.operator+(2), причём 2 преобразуется в A через конструктор. Но для 2 + a левый операнд имеет тип int, у него нет такого метода. Обычной функции operator+ для этих аргументов тоже нет. Программа не компилируется."
+}

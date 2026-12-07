@@ -1,0 +1,20 @@
+{
+  "id": "p-d-002",
+  "title": "Дополнительная задача D-02",
+  "topic": "virtual-inheritance",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 5,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nint f(int x) {\n    std::cout << x;\n    return x;\n}\nstruct A {\n    A(int x) { std::cout << x; }\n};\nstruct B : virtual A {\n    B() : A(f(1)) { std::cout << 2; }\n};\nstruct D : B {\n    D() : A(f(3)) { std::cout << 4; }\n};\nint main() {\n    B b;\n    D d;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "1123324"
+  },
+  "hints": [
+    "Рассмотри отдельно создание b и d."
+  ],
+  "explanation": "Для отдельного b конструктор B вызывает f(1), затем A(1), затем печатает 2: получается 112. Для d виртуальную базу создаёт D: f(3) и A(3) печатают 33. Инициализатор A(f(1)) в B полностью игнорируется, включая вызов f. Тела B и D печатают 24. Итог: 1123324."
+}

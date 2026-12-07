@@ -1,0 +1,20 @@
+{
+  "id": "p-e-001",
+  "title": "Дополнительная задача E-01",
+  "topic": "pointers",
+  "tags": [
+    "practice",
+    "collection-e"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nvoid inc_value(int value) { ++value; }\nvoid inc_ref(int& ref) { ++ref; }\n\nint main() {\n  int x = 1;\n  int& a = x;\n  int& b = a;\n  \n  inc_value(x);\n  inc_value(b);\n  \n  int y = b;\n  a = y;\n  \n  inc_ref(y);\n  inc_ref(a);\n  \n  std::cout << x << y << a << b;\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "2222"
+  },
+  "hints": [
+    "Отличай копию значения от ссылки на исходную переменную."
+  ],
+  "explanation": "a и b ссылаются на x. inc_value получает копию, поэтому оба вызова не меняют x. y получает отдельную копию значения 1; a = y присваивает значение x, не перенаправляя ссылку. inc_ref(y) увеличивает y до 2, inc_ref(a) увеличивает x до 2. Все четыре выводимых значения равны 2."
+}

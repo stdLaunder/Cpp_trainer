@@ -1,0 +1,23 @@
+{
+  "id": "p-e-002",
+  "title": "Дополнительная задача E-02",
+  "topic": "constructors",
+  "tags": [
+    "practice",
+    "collection-e"
+  ],
+  "difficulty": 2,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nclass A {\n public:\n  int x;\n  int& y;\n  \n  A(int xx, int yy) { x = xx; y = yy; }\n  A(const A&) = default;\n};\n\nint main() {\n\n  A a(1, 2);\n  A b = a;\n\n  std::cout << a.x << a.y;\n}\n",
+  "answer": {
+    "verdict": "CE",
+    "reason": "uninitialized-reference",
+    "lines": [
+      8
+    ]
+  },
+  "hints": [
+    "Когда должны инициализироваться поля-ссылки?"
+  ],
+  "explanation": "Поле y имеет тип int& и должно быть привязано к объекту до выполнения тела конструктора. Присваивание y = yy в теле не инициализирует ссылку. Конструктор некорректен, независимо от копирующего конструктора."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "p-d-006",
+  "title": "Дополнительная задача D-06",
+  "topic": "polymorphism",
+  "tags": [
+    "practice",
+    "collection-d"
+  ],
+  "difficulty": 4,
+  "standard": "cpp17",
+  "code": "#include <iostream>\n\nstruct B {\n    virtual void f(int n = 1) { std::cout << 0; }\n};\nstruct D : B {\n    void f(int n = 2) override { std::cout << n; }\n};\nint main() {\n    D d;\n    B& b = d;\n    b.f();\n    d.f();\n}\n",
+  "answer": {
+    "verdict": "OK",
+    "stdout": "12"
+  },
+  "hints": [
+    "Раздели выбор тела функции и выбор аргумента по умолчанию."
+  ],
+  "explanation": "Оба вызова выполняют D::f, так как объект имеет тип D. Но аргумент по умолчанию выбирается по типу выражения: для b это B, поэтому n = 1; для d это D, поэтому n = 2. Итог: 12."
+}
