@@ -8,6 +8,7 @@ export interface AdaptiveState {
  recent:string[];
  weakness:Record<string,number>;
  counts:Record<Outcome,number>;
+ visited?:string[];
 }
 
 export function weight(weakness:Record<string,number>,topic:string):number {
@@ -28,28 +29,31 @@ export function pickProblem(problems:Candidate[],weakness:Record<string,number>,
  for(const p of pool){cursor-=weight(weakness,p.topic);if(cursor<0)return p.id;}
  return pool.at(-1)?.id;
 }
-export function initialAdaptive(problems:Candidate[],random:number):AdaptiveState|null {
- const currentId=pickProblem(problems,{},[],random);
- return currentId?{currentId,recent:[],weakness:{},counts:{correct:0,incorrect:0,review:0,skipped:0}}:null;
+export function initialAdaptive(problems:Candidate[],random:number,weakness:Record<string,number>={}):AdaptiveState|null {
+ const currentId=pickProblem(problems,weakness,[],random);
+ return currentId?{currentId,recent:[],weakness:{...weakness},counts:{correct:0,incorrect:0,review:0,skipped:0}}:null;
 }
 export function outcomeFor(status:TaskStatus):Outcome {
  return status==='correct'?'correct':status==='incorrect'?'incorrect':status==='review'?'review':'skipped';
 }
-export function advanceAdaptive(state:AdaptiveState,problems:Candidate[],outcome:Outcome,random:number):AdaptiveState {
+export function advanceAdaptive(state:AdaptiveState,problems:Candidate[],outcome:Outcome,random:number,options:{unique?:boolean;learn?:boolean}={}):AdaptiveState {
  const current=problems.find(p=>p.id===state.currentId);
  const weakness={...state.weakness};
- if(current&&(outcome==='correct'||outcome==='incorrect')){
+ if(options.learn!==false&&current&&(outcome==='correct'||outcome==='incorrect')){
   const previous=weight(weakness,current.topic)-1;
   weakness[current.topic]=Math.max(0,Math.min(4,previous+(outcome==='incorrect'?2:-1)));
  }
  const recent=[...state.recent.filter(id=>id!==state.currentId),state.currentId].slice(-5);
- const currentId=pickProblem(problems,weakness,recent,random)??state.currentId;
- return {currentId,recent,weakness,counts:{...state.counts,[outcome]:state.counts[outcome]+1}};
+ const visited=options.unique?[...new Set([...(state.visited??[]),state.currentId])]:undefined;
+ const pool=visited?problems.filter(p=>!visited.includes(p.id)):problems;
+ const currentId=pickProblem(pool,weakness,recent,random)??state.currentId;
+ return {currentId,recent,weakness,counts:{...state.counts,[outcome]:state.counts[outcome]+1},...(visited?{visited}:{})};
 }
-export function restoreAdaptive(saved:AdaptiveState|null|undefined,problems:Candidate[],random:number):AdaptiveState|null {
- if(!saved)return initialAdaptive(problems,random);
+export function restoreAdaptive(saved:AdaptiveState|null|undefined,problems:Candidate[],random:number,weakness:Record<string,number>={}):AdaptiveState|null {
+ if(!saved)return initialAdaptive(problems,random,weakness);
  if(problems.some(p=>p.id===saved.currentId))return saved;
- const currentId=pickProblem(problems,saved.weakness,saved.recent,random);
+ const pool=saved.visited?problems.filter(p=>!saved.visited!.includes(p.id)):problems;
+ const currentId=pickProblem(pool,saved.weakness,saved.recent,random);
  return currentId?{...saved,currentId}:null;
 }
 export function completedCount(state:AdaptiveState):number {

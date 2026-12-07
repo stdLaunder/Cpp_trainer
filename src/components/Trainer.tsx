@@ -30,9 +30,9 @@ const initial = ():State => ({
   index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{}, adaptive:null, attemptIds:{},
 });
 
-interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean; adaptive?:boolean }
+interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean; adaptive?:boolean; adaptiveLimit?:number; adaptiveLearn?:boolean; initialWeakness?:Record<string,number>; customExam?:boolean }
 
-export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false,hideTopic=false,adaptive=false}:Props) {
+export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false,hideTopic=false,adaptive=false,adaptiveLimit,adaptiveLearn=true,initialWeakness,customExam=false}:Props) {
   const key='cpp-trainer:v1:session:'+sessionKey;
   const [s,setS]=useState<State>(initial);
   const [ready,setReady]=useState(false);
@@ -52,7 +52,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     }catch{}
     if(adaptive){
       const previousId=restored.adaptive?.currentId;
-      restored.adaptive=restoreAdaptive(restored.adaptive,problems,Math.random());
+      restored.adaptive=restoreAdaptive(restored.adaptive,problems,Math.random(),initialWeakness);
       if(previousId!==restored.adaptive?.currentId)
         restored={...initial(),adaptive:restored.adaptive};
     }
@@ -112,7 +112,8 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     const random=Math.random();
     setS(old=>{
       if(!old.adaptive||old.adaptive.currentId!==s.adaptive?.currentId||completedCount(old.adaptive)!==completedCount(s.adaptive!))return old;
-      return {...initial(),adaptive:advanceAdaptive(old.adaptive,problems,outcome,random)};
+      const next=advanceAdaptive(old.adaptive,problems,outcome,random,{unique:adaptiveLimit!==undefined,learn:adaptiveLearn});
+      return {...initial(),adaptive:next,finished:adaptiveLimit!==undefined&&completedCount(next)>=adaptiveLimit};
     });
   }
   function go(index:number){
@@ -143,6 +144,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
 
   if(!problems.length)return <p className="panel">В этом разделе пока нет задач.</p>;
   if(!ready)return <p>Загрузка…</p>;
+  if(adaptive&&s.finished&&s.adaptive)return <section className="panel" aria-label="Результат тренировки"><h2>Тренировка завершена</h2><p>Пройдено: {completedCount(s.adaptive)} из {adaptiveLimit}</p><div className="adaptive-summary"><span>Верно: {s.adaptive.counts.correct}</span><span>Ошибки: {s.adaptive.counts.incorrect}</span><span>Без самооценки: {s.adaptive.counts.review}</span><span>Пропущено: {s.adaptive.counts.skipped}</span></div><p>Результаты сохранены в разделе «Прогресс».</p></section>;
   if(exam&&!s.deadline&&!s.finished)return <section className="panel">
     <h2>Режим контрольной</h2>
     <p>{exam.duration} минут · {problems.length} задач · максимум {exam.problems.reduce((sum,q)=>sum+q.points,0)} баллов. Ответы и разбор после сдачи.</p>
@@ -150,7 +152,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     <button onClick={()=>{finishing.current=false;setNow(Date.now());setS({...initial(),deadline:Date.now()+exam.duration*60000});}}>Начать</button>
   </section>;
 
-  const displayedPrompt=problemPrompt(p,!!exam||archiveReview);
+  const displayedPrompt=problemPrompt(p,!!exam&&!customExam||archiveReview);
   const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished,s.reviews[q.id]));
   const completed=exam&&!s.finished?statuses.filter(v=>v==='saved').length:statuses.filter(v=>v==='correct'||v==='incorrect'||v==='review').length;
   const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
@@ -160,7 +162,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     {archiveReview&&<p className="review-note">Режим разбора · без таймера · проверка после каждой задачи</p>}
     {exam&&s.finished&&<ExamResults exam={exam} problems={problems} responses={s.responses} reviews={s.reviews} onNavigate={go}/>}
     <div className="trainer-heading">
-      <div><p className="eyebrow">{adaptive&&s.adaptive?'ЗАДАЧА '+(completedCount(s.adaptive)+1):'ЗАДАЧА '+(s.index+1)+' / '+problems.length}</p>
+      <div><p className="eyebrow">{adaptive&&s.adaptive?'ЗАДАЧА '+(completedCount(s.adaptive)+1)+(adaptiveLimit!==undefined?' / '+adaptiveLimit:''):'ЗАДАЧА '+(s.index+1)+' / '+problems.length}</p>
         <h2>{(exam&&!s.finished||adaptive&&!visible)?'Исходный код':p.title}</h2>
         {(!exam||s.finished)&&(!(hideTopic||adaptive)||visible)&&<small data-testid="problem-topic" className="review-note">{topics[p.topic as keyof typeof topics]??p.topic}</small>}
       </div>
