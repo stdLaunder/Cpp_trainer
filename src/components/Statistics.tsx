@@ -22,7 +22,7 @@ export default function Statistics({problems,base}:Props){
    <h2>Общий результат</h2>
    <div className="progress-metrics">
     <div><small>Попыток</small><strong data-testid="stats-attempts">{p.overall.attempts}</strong></div>
-    <div><small>Освоено задач</small><strong data-testid="stats-mastered">{p.mastered}/{problems.length}</strong><span>попытки по {p.unique} разным задачам</span></div>
+    <div><small>Освоено заданий и подпунктов</small><strong data-testid="stats-mastered">{p.mastered}/{problems.length}</strong><span>попытки по {p.unique} разным заданиям и подпунктам</span></div>
     <div><small>Точность</small><strong data-testid="stats-accuracy">{percent(accuracy(p.overall))}</strong><span>среди оценённых попыток</span></div>
     <div><small>Серия верных</small><strong>{p.streak}</strong><span>рекорд: {p.bestStreak}</span></div>
    </div>
@@ -31,7 +31,7 @@ export default function Statistics({problems,base}:Props){
    {!p.overall.attempts&&<p>Пока нет попыток. <a className="mode-link" href={base+'/train/adaptive/'}>Начать тренировку →</a></p>}
   </section>
   <section className="panel" aria-label="Работа над ошибками">
-   <div className="toolbar"><div><h2>Работа над ошибками</h2><p>Требуют повторения: <strong data-testid="stats-mistakes">{p.mistakes.length}</strong></p></div>{p.mistakes.length>0&&<a className="mode-button" href={base+'/train/mistakes/'}>Повторить ошибки →</a>}</div>
+   <div className="toolbar"><div><h2>Работа над ошибками</h2><p>Заданий и подпунктов для повторения: <strong data-testid="stats-mistakes">{p.mistakes.length}</strong></p></div>{p.mistakes.length>0&&<a className="mode-button" href={base+'/train/mistakes/'}>Повторить ошибки →</a>}</div>
    {p.mistakes.length? <details><summary>Список задач ({p.mistakes.length})</summary><ul className="mistake-list">{p.mistakes.map(id=><li key={id}>{byId.get(id)?.title} <small>{topicLabel(byId.get(id)!.topic)}</small></li>)}</ul></details>:<p className="review-note">Нет незакрытых ошибок. Задача исчезает из списка после ответа без ошибок в проверяемых деталях.</p>}
   </section>
   <section className="panel" aria-label="Статистика по темам">

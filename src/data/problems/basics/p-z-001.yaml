@@ -1,0 +1,62 @@
+{
+  "id": "p-z-001",
+  "title": "Задача с подпунктами",
+  "topic": "basics",
+  "tags": [
+    "multipart"
+  ],
+  "difficulty": 2,
+  "standard": "cpp23",
+  "code": "#include <iostream>\n\nvoid update(int& x) {\n    ++x;\n}\n\nint main() {\n    int n = 5;\n    update(n);\n    std::cout << n;\n}\n",
+  "trainingPrompt": "Определи результат для каждого варианта программы.",
+  "parts": [
+    {
+      "id": "original",
+      "weight": 1,
+      "answer": {
+        "verdict": "OK",
+        "stdout": "6"
+      },
+      "hints": [],
+      "explanation": "Параметр int& связан с n. Инкремент изменяет n, поэтому выводится 6."
+    },
+    {
+      "id": "value",
+      "weight": 1,
+      "change": "В объявлении update заменить int& x на int x.",
+      "edits": [
+        {
+          "find": "void update(int& x)",
+          "replace": "void update(int x)"
+        }
+      ],
+      "answer": {
+        "verdict": "OK",
+        "stdout": "5"
+      },
+      "hints": [],
+      "explanation": "Значение n копируется в параметр x. Инкремент меняет локальный параметр, а n остаётся равным 5."
+    },
+    {
+      "id": "const",
+      "weight": 1,
+      "change": "В объявлении update заменить int x на const int& x.",
+      "edits": [
+        {
+          "find": "void update(int x)",
+          "replace": "void update(const int& x)"
+        }
+      ],
+      "answer": {
+        "verdict": "CE",
+        "reason": "const-violation",
+        "lines": [
+          4
+        ]
+      },
+      "hints": [],
+      "explanation": "Через const int& нельзя изменять int. Выражение ++x не компилируется.",
+      "from": "value"
+    }
+  ]
+}

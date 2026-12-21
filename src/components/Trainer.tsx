@@ -12,6 +12,7 @@ import {topics} from '../engine/topics';
 import AnswerFeedback from './AnswerFeedback';
 import { selectedLine } from '../engine/types';
 import { reasonsFor } from '../engine/reasons';
+import {aggregateStatus,groupCandidates,groupProblems} from '../engine/multipart';
 
 const verdicts: Verdict[] = ['UB','CE','RE','OK'];
 const labels: Record<Verdict,string> = {
@@ -38,6 +39,9 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   const [ready,setReady]=useState(false);
   const [now,setNow]=useState(0);
   const finishing=useRef(false);
+  const groups=groupProblems(problems);
+  const candidates=groupCandidates(problems);
+  const indices=new Map(problems.map((q,i)=>[q.id,i]));
   useEffect(()=>{
     let restored=initial();
     try{
@@ -52,7 +56,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     }catch{}
     if(adaptive){
       const previousId=restored.adaptive?.currentId;
-      restored.adaptive=restoreAdaptive(restored.adaptive,problems,Math.random(),initialWeakness);
+      restored.adaptive=restoreAdaptive(restored.adaptive,candidates,Math.random(),initialWeakness);
       if(previousId!==restored.adaptive?.currentId)
         restored={...initial(),adaptive:restored.adaptive};
     }
@@ -68,8 +72,12 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     tick();const id=setInterval(tick,1000);return()=>clearInterval(id);
   },[exam,s.deadline,s.finished]);
 
-  const problemIndex=adaptive?Math.max(0,problems.findIndex(q=>q.id===s.adaptive?.currentId)):s.index;
+  const adaptiveGroup=adaptive?(groups.find(g=>g.parts[0].id===s.adaptive?.currentId)??groups[0]):undefined;
+  const localPartIndex=adaptiveGroup?Math.min(s.index,adaptiveGroup.parts.length-1):0;
+  const problemIndex=adaptiveGroup?(indices.get(adaptiveGroup.parts[localPartIndex].id)??0):s.index;
   const p=problems[problemIndex]??problems[0];
+  const currentGroup=adaptiveGroup??groups.find(g=>g.id===(p?.group?.id??p?.id));
+  const groupIndex=groups.findIndex(g=>g.id===currentGroup?.id);
   const response=p?s.responses[p.id]:undefined;
   const line=selectedLine(response);
   const visible=s.finished||(!exam&&!!p&&s.submitted.includes(p.id));
@@ -109,17 +117,34 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     setS(old=>({...old,submitted:[...old.submitted,p.id],attemptIds:{...old.attemptIds,[p.id]:attemptId},skipped:old.skipped.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}));
   }
   function advance(){
-    if(!adaptive||!active||!s.adaptive||!p)return;
-    const outcome=outcomeFor(taskStatus(p,response,visible,false,false,false,s.reviews[p.id],allowOmittedExplanation));
+    if(!adaptive||!active||!s.adaptive||!p||!currentGroup)return;
     const random=Math.random();
     setS(old=>{
-      if(!old.adaptive||old.adaptive.currentId!==s.adaptive?.currentId||completedCount(old.adaptive)!==completedCount(s.adaptive!))return old;
-      const next=advanceAdaptive(old.adaptive,problems,outcome,random,{unique:adaptiveLimit!==undefined,learn:adaptiveLearn});
+      if(!old.adaptive||old.adaptive.currentId!==s.adaptive?.currentId||old.index!==s.index||completedCount(old.adaptive)!==completedCount(s.adaptive!))return old;
+      const skipped=old.submitted.includes(p.id)?old.skipped:[...new Set([...old.skipped,p.id])];
+      // A multipart task is one adaptive draw. Finish or explicitly skip every part before drawing another.
+      const unresolved=currentGroup.parts.map((q,i)=>({q,i})).filter(({q})=>!old.submitted.includes(q.id)&&!skipped.includes(q.id));
+      if(unresolved.length){
+        const nextPart=unresolved.find(({i})=>i>localPartIndex)??unresolved[0];
+        return {...old,index:nextPart.i,skipped};
+      }
+      const statuses=currentGroup.parts.map(q=>taskStatus(q,old.responses[q.id],old.submitted.includes(q.id),skipped.includes(q.id),false,false,old.reviews[q.id],allowOmittedExplanation));
+      const outcome=outcomeFor(aggregateStatus(statuses));
+      const next=advanceAdaptive(old.adaptive,candidates,outcome,random,{unique:adaptiveLimit!==undefined,learn:adaptiveLearn});
       return {...initial(),adaptive:next,finished:adaptiveLimit!==undefined&&completedCount(next)>=adaptiveLimit};
     });
   }
   function go(index:number){
     setS(old=>({...old,index:Math.max(0,Math.min(index,problems.length-1))}));
+  }
+  function goPart(q:Problem){
+    if(adaptive&&currentGroup){
+      const index=currentGroup.parts.findIndex(part=>part.id===q.id);
+      if(index>=0)go(index);
+    }else{
+      const index=indices.get(q.id);
+      if(index!==undefined)go(index);
+    }
   }
   function skip(){
     if(!p||!active||visible)return;
@@ -139,7 +164,9 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
       if(editable||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         if(adaptive){
-          // A random session only retains the current task. Do not silently skip drafts.
+          // Only the current group is retained; left may revisit a part of that group.
+          // Right never silently skips an unanswered part.
+          if(e.key==='ArrowLeft'&&localPartIndex>0){e.preventDefault();go(localPartIndex-1);}
           if(e.key==='ArrowRight'&&active&&visible){e.preventDefault();advance();}
         }else if(!exam||s.deadline||s.finished){
           const next=s.index+(e.key==='ArrowRight'?1:-1);
@@ -161,14 +188,20 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   if(adaptive&&s.finished&&s.adaptive)return <section className="panel" aria-label="Результат тренировки"><h2>Тренировка завершена</h2><p>Пройдено: {completedCount(s.adaptive)} из {adaptiveLimit}</p><div className="adaptive-summary"><span>Верно: {s.adaptive.counts.correct}</span><span>Ошибки: {s.adaptive.counts.incorrect}</span><span>Без самооценки: {s.adaptive.counts.review}</span><span>Пропущено: {s.adaptive.counts.skipped}</span></div><p>Результаты сохранены в разделе «Прогресс».</p></section>;
   if(exam&&!s.deadline&&!s.finished)return <section className="panel">
     <h2>Режим контрольной</h2>
-    <p>{exam.duration} минут · {problems.length} задач · максимум {exam.problems.reduce((sum,q)=>sum+q.points,0)} баллов. Ответы и разбор после сдачи.</p>
+    <p>{exam.duration} минут · {groups.length} задач · максимум {exam.problems.reduce((sum,q)=>sum+q.points,0).toLocaleString('ru-RU',{maximumFractionDigits:4})} баллов. Ответы и разбор после сдачи.</p>
     <p className="review-note">Баллы тренировочные; развёрнутые ответы оцениваются самостоятельно. Таймер не останавливается при закрытии страницы.</p>
     <button onClick={()=>{finishing.current=false;setNow(Date.now());setS({...initial(),deadline:Date.now()+exam.duration*60000});}}>Начать</button>
   </section>;
 
   const displayedPrompt=problemPrompt(p,!!exam&&!customExam||archiveReview);
   const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished,s.reviews[q.id],allowOmittedExplanation));
-  const completed=exam&&!s.finished?statuses.filter(v=>v==='saved').length:statuses.filter(v=>v==='correct'||v==='incorrect'||v==='review').length;
+  const groupStatuses=groups.map(g=>aggregateStatus(g.parts.map(q=>statuses[indices.get(q.id)!])));
+  const completed=groups.filter(g=>g.parts.every(q=>{
+    const v=statuses[indices.get(q.id)!];
+    return exam&&!s.finished?v==='saved':v==='correct'||v==='incorrect'||v==='review';
+  })).length;
+  const hasUnresolvedOtherPart=currentGroup?.parts.some(q=>q.id!==p.id&&!s.submitted.includes(q.id)&&!s.skipped.includes(q.id));
+  const multipart=!!p.group;
   const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
   const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
   return <section className="trainer">
@@ -176,7 +209,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
     {archiveReview&&<p className="review-note">Режим разбора · без таймера · проверка после каждой задачи</p>}
     {exam&&s.finished&&<ExamResults exam={exam} problems={problems} responses={s.responses} reviews={s.reviews} onNavigate={go}/>}
     <div className="trainer-heading">
-      <div><p className="eyebrow">{adaptive&&s.adaptive?'ЗАДАЧА '+(completedCount(s.adaptive)+1)+(adaptiveLimit!==undefined?' / '+adaptiveLimit:''):'ЗАДАЧА '+(s.index+1)+' / '+problems.length}</p>
+      <div><p className="eyebrow">{adaptive&&s.adaptive?'ЗАДАЧА '+(completedCount(s.adaptive)+1)+(adaptiveLimit!==undefined?' / '+adaptiveLimit:''):'ЗАДАЧА '+(groupIndex+1)+' / '+groups.length}</p>
         <h2>{(exam&&!s.finished||adaptive&&!visible)?'Исходный код':p.title}</h2>
         {(!exam||s.finished)&&(!(hideTopic||adaptive)||visible)&&<small data-testid="problem-topic" className="review-note">{topics[p.topic as keyof typeof topics]??p.topic}</small>}
       </div>
@@ -184,26 +217,42 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
         :<span className="difficulty" aria-label={'Сложность '+p.difficulty+' из 5'}>{'★'.repeat(p.difficulty)}{'☆'.repeat(5-p.difficulty)}</span>}
     </div>
     {!adaptive&&<>
-    <div className="progress-track" role="progressbar" aria-label="Прогресс" aria-valuenow={completed} aria-valuemax={problems.length} aria-valuemin={0}>
-      <div style={{width:100*completed/problems.length+'%'}}/>
+    <div className="progress-track" role="progressbar" aria-label="Прогресс" aria-valuenow={completed} aria-valuemax={groups.length} aria-valuemin={0}>
+      <div style={{width:100*completed/groups.length+'%'}}/>
     </div>
     <nav className="task-nav" aria-label="Навигация по задачам">
-      {problems.map((q,i)=><button type="button" key={q.id}
-        className={'task-number status-'+statuses[i]+(i===s.index?' current':'')}
-        aria-current={i===s.index?'step':undefined}
-        aria-label={'Задача '+(i+1)+': '+statusLabels[statuses[i]]}
-        title={statusLabels[statuses[i]]} onClick={()=>go(i)}>
+      {groups.map((g,i)=><button type="button" key={g.id}
+        className={'task-number status-'+groupStatuses[i]+(i===groupIndex?' current':'')}
+        aria-current={i===groupIndex?'step':undefined}
+        aria-label={'Задача '+(i+1)+': '+statusLabels[groupStatuses[i]]}
+        title={statusLabels[groupStatuses[i]]} onClick={()=>goPart(g.parts[0])}>
         {i+1}<span aria-hidden="true" className="status-dot"/>
       </button>)}
     </nav>
     <div className="status-legend">
-      {(exam&&!s.finished?['untouched','saved','skipped']:['untouched','draft','correct','incorrect','review','skipped']).map(v=>
+      {(exam&&!s.finished?['untouched','draft','saved','skipped']:['untouched','draft','correct','incorrect','review','skipped']).map(v=>
         <span key={v} className={'status-'+v}><i className="status-dot"/>{statusLabels[v as TaskStatus]}</span>)}
     </div>
     </>}
+    {multipart&&<section className="part-panel panel" aria-label="Подпункты задачи">
+      <div className="part-heading"><strong>Подпункт {p.group!.number} / {p.group!.total}</strong>
+        <span className="review-note">{currentGroup!.parts.length<p.group!.total?'Повторение выбранных подпунктов':'Ответы независимы'}</span>
+      </div>
+      {currentGroup!.parts.length>1&&<nav className="part-nav" aria-label="Навигация по подпунктам">
+        {currentGroup!.parts.map(q=>{
+          const status=statuses[indices.get(q.id)!];
+          return <button type="button" key={q.id} className={'part-button status-'+status+(q.id===p.id?' current':'')}
+            aria-current={q.id===p.id?'step':undefined} aria-label={'Подпункт '+q.group!.number+': '+statusLabels[status]} onClick={()=>goPart(q)}>
+            {q.group!.number}<span className="status-dot" aria-hidden="true"/>
+          </button>;
+        })}
+      </nav>}
+      {p.group!.change?<p className="part-change"><strong>{p.group!.from?'Изменение к подпункту '+p.group!.from+':':'Изменение исходного кода:'}</strong> {p.group!.change}</p>:<p className="part-change">{p.group!.from?'Программа из подпункта '+p.group!.from+'.':'Исходная версия программы.'}</p>}
+    </section>}
     {displayedPrompt&&<p data-testid="problem-prompt" className="panel" style={{whiteSpace:"pre-wrap"}}>{displayedPrompt}</p>}
     <div className="workspace">
       <CodeViewer lines={highlighted[problemIndex]??[]} standard={p.standard}
+        changed={p.group?.changedLines}
         selectable={active&&!visible&&!!response&&response.verdict!=='OK'}
         selected={line}
         onSelect={n=>edit(response?.verdict==='UB'?{ubLine:n}:{errorLine:n})}
@@ -260,7 +309,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
       </article>
     </div>
     {adaptive?<div className="trainer-footer adaptive-footer">
-      {!visible?<button className="secondary" onClick={advance}>Пропустить</button>:<button aria-keyshortcuts="ArrowRight" title="Стрелка вправо" onClick={advance}>Следующая задача →</button>}
+      {!visible?<button className="secondary" onClick={advance}>{multipart?'Пропустить подпункт':'Пропустить'}</button>:<button aria-keyshortcuts="ArrowRight" title="Стрелка вправо" onClick={advance}>{hasUnresolvedOtherPart?'Следующий подпункт →':'Следующая задача →'}</button>}
     </div>:<div className="trainer-footer">
       <button className="secondary" aria-keyshortcuts="ArrowLeft" title="Стрелка влево" disabled={s.index===0} onClick={()=>go(s.index-1)}>← Назад</button>
       <div className="footer-actions">
@@ -272,7 +321,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
       </div>
     </div>
     }
-    {(!adaptive||visible)&&<p className="review-note keyboard-note">{adaptive?'→ — следующая задача после проверки.':'← / → — переход между задачами.'} В полях ввода стрелки работают как обычно.</p>}
+    {(!adaptive||visible)&&<p className="review-note keyboard-note">{adaptive?(multipart?'← — предыдущий подпункт; → — следующий подпункт или задача после проверки.':'→ — следующая задача после проверки.'):'← / → — переход между задачами и подпунктами.'} В полях ввода стрелки работают как обычно.</p>}
     {exam&&s.finished&&<p>Верных классификаций: {problems.filter(q=>{const r=s.responses[q.id];return !!r&&check(q.answer,r,{allowGuided:false}).verdictCorrect;}).length}/{problems.length}. Свободные обоснования оцениваются самостоятельно.</p>}
   </section>;
 }
