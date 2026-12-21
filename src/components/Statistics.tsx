@@ -27,12 +27,12 @@ export default function Statistics({problems,base}:Props){
     <div><small>Серия верных</small><strong>{p.streak}</strong><span>рекорд: {p.bestStreak}</span></div>
    </div>
    <div className="progress-totals"><span className="score-correct">Верно: {p.overall.correct}</span><span className="score-incorrect">Ошибки: {p.overall.incorrect}</span><span className="score-review">Без самооценки: <strong data-testid="stats-pending">{p.overall.pending}</strong></span><span>Вердикт верен: {percent(p.overall.attempts?Math.round(100*p.overall.verdictCorrect/p.overall.attempts):null)}</span></div>
-   <p className="review-note">Освоение считается по последнему ответу, точность — по всем оценённым попыткам, включая самооценку. Непроверенные обоснования исключены из точности и прерывают серию. {p.unknown>0?'Не учтено удалённых из банка попыток: '+p.unknown+'.':''}</p>
+   <p className="review-note">Освоение считается по последнему ответу, точность — по всем оценённым попыткам, включая самооценку. Попытки, ожидающие самооценки, исключены из точности и прерывают серию. Пропущенное необязательное обоснование не считается ошибкой. {p.unknown>0?'Не учтено удалённых из банка попыток: '+p.unknown+'.':''}</p>
    {!p.overall.attempts&&<p>Пока нет попыток. <a className="mode-link" href={base+'/train/adaptive/'}>Начать тренировку →</a></p>}
   </section>
   <section className="panel" aria-label="Работа над ошибками">
    <div className="toolbar"><div><h2>Работа над ошибками</h2><p>Требуют повторения: <strong data-testid="stats-mistakes">{p.mistakes.length}</strong></p></div>{p.mistakes.length>0&&<a className="mode-button" href={base+'/train/mistakes/'}>Повторить ошибки →</a>}</div>
-   {p.mistakes.length? <details><summary>Список задач ({p.mistakes.length})</summary><ul className="mistake-list">{p.mistakes.map(id=><li key={id}>{byId.get(id)?.title} <small>{topicLabel(byId.get(id)!.topic)}</small></li>)}</ul></details>:<p className="review-note">Нет незакрытых ошибок. Задача исчезает из списка после полностью правильного ответа.</p>}
+   {p.mistakes.length? <details><summary>Список задач ({p.mistakes.length})</summary><ul className="mistake-list">{p.mistakes.map(id=><li key={id}>{byId.get(id)?.title} <small>{topicLabel(byId.get(id)!.topic)}</small></li>)}</ul></details>:<p className="review-note">Нет незакрытых ошибок. Задача исчезает из списка после ответа без ошибок в проверяемых деталях.</p>}
   </section>
   <section className="panel" aria-label="Статистика по темам">
    <h2>По темам</h2><p className="review-note">Слабые темы выше. Точность и покрытие банка — разные показатели.</p>

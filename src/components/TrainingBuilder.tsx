@@ -58,7 +58,7 @@ export default function TrainingBuilder({problems,highlighted,base}:Props){
   const exam=session.config.format==='exam'?customExam(session):undefined;
   const limit=session.config.count==='infinite'?undefined:session.config.count;
   return <section><div className="toolbar"><p>{exam?'Пробная контрольная':session.config.selection==='adaptive'?'Адаптивная тренировка':session.config.selection==='mistakes'?'Работа над ошибками':'Случайная тренировка'} · {limit===undefined?'без ограничения':limit+' задач'}</p><button className="secondary" onClick={exit}>К настройкам</button></div>
-   <Trainer key={session.id} problems={selected} highlighted={chosen.map(i=>highlighted[i])} sessionKey={'custom:'+session.id} exam={exam} customExam={!!exam} adaptive={!exam} adaptiveLimit={limit} adaptiveLearn={session.config.selection==='adaptive'} initialWeakness={session.weakness} hideTopic={true}/>
+   <Trainer key={session.id} problems={selected} highlighted={chosen.map(i=>highlighted[i])} sessionKey={'custom:'+session.id} exam={exam} customExam={!!exam} requireExplanation={session.config.requireExplanation} adaptive={!exam} adaptiveLimit={limit} adaptiveLearn={session.config.selection==='adaptive'} initialWeakness={session.weakness} hideTopic={true}/>
    <p><a className="mode-link" href={base+'/statistics/'}>Посмотреть прогресс →</a></p>
   </section>;
  }
