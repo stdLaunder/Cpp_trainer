@@ -3,7 +3,20 @@ export type ErrorVerdict = Exclude<Verdict,'OK'>;
 export type Answer =
   | {verdict:'OK'; stdout:string; stdoutAlternatives?:string[]; requireExplanation?:boolean}
   | {verdict:ErrorVerdict; reason:string; lines?:number[]; reasonAliases?:string[]; requireExplanation?:boolean; acceptedVerdicts?:('UB'|'RE')[]};
-export interface Problem { id:string; title:string; topic:string; tags:string[]; difficulty:number; standard:string; code:string; prompt?:string; trainingPrompt?:string; answer:Answer; hints:string[]; explanation:string }
+export interface ProblemGroup {
+  id:string; number:number; total:number; weight:number;
+  change?:string; from?:number; changedLines:number[];
+}
+export interface CodeEdit { find:string; replace:string }
+export interface ProblemPart {
+  id:string; answer:Answer; explanation:string; hints:string[];
+  prompt?:string; trainingPrompt?:string; weight?:number;
+  change?:string; from?:string; edits?:CodeEdit[]; code?:string;
+}
+export interface MultipartProblem extends Omit<Problem,'answer'|'explanation'|'hints'|'group'> {
+  parts:ProblemPart[];
+}
+export interface Problem { id:string; title:string; topic:string; tags:string[]; difficulty:number; standard:string; code:string; prompt?:string; trainingPrompt?:string; answer:Answer; hints:string[]; explanation:string; group?:ProblemGroup }
 export interface Response { verdict:Verdict; stdout:string; explanation:string; ubLine?:number; errorLine?:number; reasonMode?:'free'|'guided'; reasonId?:string }
 export interface Result {
   verdictCorrect:boolean;

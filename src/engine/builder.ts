@@ -2,6 +2,7 @@ import type {Problem,Exam} from './types';
 import type {Attempt} from './storage';
 import {attemptStatus,mistakeIds} from './progress';
 import {pickProblem} from './adaptive';
+import {groupCount,groupProblems,partRefs} from './multipart';
 
 export type Selection='random'|'adaptive'|'mistakes';
 export type Difficulty='all'|'easy'|'medium'|'hard';
@@ -20,7 +21,7 @@ export interface CustomSession {
  ids:string[];
  weakness:Record<string,number>;
 }
-export type Candidate=Pick<Problem,'id'|'topic'|'difficulty'>;
+export type Candidate=Pick<Problem,'id'|'topic'|'difficulty'|'group'>;
 export function defaultConfig(topics:string[]):TrainingConfig{
  return {topics,difficulty:'all',count:10,selection:'random',format:'practice',duration:30,requireExplanation:false};
 }
@@ -66,14 +67,18 @@ export function configError(config:TrainingConfig,available:number):string|undef
 }
 export function createCustomSession(bank:Candidate[],config:TrainingConfig,attempts:Attempt[],id:string,random:()=>number):CustomSession|null{
  const pool=eligibleProblems(bank,config,attempts);
- if(configError(config,pool.length))return null;
+ if(configError(config,groupCount(pool)))return null;
  const weakness=config.selection==='adaptive'?historicalWeakness(bank,attempts):{};
  // During immediate-feedback practice, selection is dynamic. Exam tasks must be fixed in advance.
- const chosen=config.format==='exam'?sampleUnique(pool,config.count as number,weakness,random):pool;
+ const groups=groupProblems(pool);
+ const representatives=groups.map(g=>g.parts[0]);
+ const chosen=config.format==='exam'?sampleUnique(representatives,config.count as number,weakness,random)
+  .flatMap(p=>groups.find(g=>g.parts[0].id===p.id)!.parts):groups.flatMap(g=>g.parts);
  return {id,config:{...config,topics:[...config.topics]},ids:chosen.map(p=>p.id),weakness};
 }
-export function customExam(session:CustomSession):Exam{
- return {id:session.id,title:'Пробная контрольная',year:0,variant:1,duration:session.config.duration,problems:session.ids.map(id=>({id,points:1}))};
+export function customExam(session:CustomSession,problems?:Candidate[]):Exam{
+ const refs=problems?groupProblems(problems).flatMap(g=>partRefs(g.parts,1)):session.ids.map(id=>({id,points:1}));
+ return {id:session.id,title:'Пробная контрольная',year:0,variant:1,duration:session.config.duration,problems:refs};
 }
 export function applyExplanation(p:Problem,required:boolean):Problem{
  return required?{...p,answer:{...p.answer,requireExplanation:true}}:p;

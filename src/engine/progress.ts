@@ -6,7 +6,7 @@ export const errorLabels:Record<ErrorKind,string>={verdict:'Классифика
 export const verdicts:Verdict[]=['UB','CE','RE','OK'];
 export type ProblemMeta=Pick<Problem,'id'|'title'|'topic'> & {verdict:Verdict;reason?:string};
 export function problemMeta(p:Problem):ProblemMeta{
- return {id:p.id,title:p.title,topic:p.topic,verdict:p.answer.verdict,reason:p.answer.verdict==='OK'?undefined:p.answer.reason};
+ return {id:p.id,title:p.title+(p.group?' · подпункт '+p.group.number:''),topic:p.topic,verdict:p.answer.verdict,reason:p.answer.verdict==='OK'?undefined:p.answer.reason};
 }
 export function attemptStatus(a:Attempt):AttemptStatus{
  if(!a.result.verdictCorrect||a.result.detailsCorrect===false)return 'incorrect';
