@@ -7,7 +7,7 @@ function CheckRow({label,value}:{label:string;value:boolean|null|undefined}){
 }
 export default function AnswerFeedback({problem,response,result,review,reviewTracked,onReview,onRetry}:Props){
  const answer=problem.answer;
- const manual=result?.verdictCorrect===true&&(answer.verdict==='OK'?!!answer.requireExplanation&&result.outputCorrect===true:result.reasonCorrect==null);
+ const manual=!result?.explanationOmitted&&result?.verdictCorrect===true&&(answer.verdict==='OK'?!!answer.requireExplanation&&result.outputCorrect===true:result.reasonCorrect==null);
  const canReview=!!(response?.explanation.trim()||(response?.reasonMode==='guided'&&response.reasonId));
  const reviewedCorrect=result?.detailsCorrect===null&&canReview?review:undefined;
  const heading=!response?'Нет ответа':!result?.verdictCorrect?'Неверная классификация':result.detailsCorrect===false?'Есть ошибки в деталях':result.detailsCorrect===null?(!canReview?'Обоснование не предоставлено':reviewedCorrect===true?'Верно (самопроверка)':reviewedCorrect===false?'Нужно повторить':'Требуется самопроверка'):'Верно';
@@ -31,6 +31,7 @@ export default function AnswerFeedback({problem,response,result,review,reviewTra
     <p>Причина: <strong>{[answer.reason,...(answer.reasonAliases??[])].map(id=>reasonLabel(id,answer.verdict)).join(' / ')}</strong></p>
   </>}
   <p className="explanation">{problem.explanation}</p>
+  {result?.explanationOmitted&&<p className="review-note">Обоснование пропущено. Оценены только вердикт и указанные детали.</p>}
   {manual&&!canReview&&result?.detailsCorrect!==null&&<p className="review-note">Обоснование не предоставлено.</p>}
   {manual&&canReview&&<section className="manual-review">
     <strong>Самопроверка обоснования</strong>

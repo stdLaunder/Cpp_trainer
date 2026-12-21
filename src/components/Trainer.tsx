@@ -30,9 +30,9 @@ const initial = ():State => ({
   index:0, responses:{}, submitted:[], finished:false, deadline:null, hints:{}, skipped:[], reviews:{}, adaptive:null, attemptIds:{},
 });
 
-interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean; adaptive?:boolean; adaptiveLimit?:number; adaptiveLearn?:boolean; initialWeakness?:Record<string,number>; customExam?:boolean }
+interface Props { problems:Problem[]; highlighted:HighlightedCode[]; sessionKey:string; exam?:Exam; archiveReview?:boolean; hideTopic?:boolean; adaptive?:boolean; adaptiveLimit?:number; adaptiveLearn?:boolean; initialWeakness?:Record<string,number>; customExam?:boolean; requireExplanation?:boolean }
 
-export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false,hideTopic=false,adaptive=false,adaptiveLimit,adaptiveLearn=true,initialWeakness,customExam=false}:Props) {
+export default function Trainer({problems,highlighted,sessionKey,exam,archiveReview=false,hideTopic=false,adaptive=false,adaptiveLimit,adaptiveLearn=true,initialWeakness,customExam=false,requireExplanation=false}:Props) {
   const key='cpp-trainer:v1:session:'+sessionKey;
   const [s,setS]=useState<State>(initial);
   const [ready,setReady]=useState(false);
@@ -73,10 +73,12 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   const response=p?s.responses[p.id]:undefined;
   const line=selectedLine(response);
   const visible=s.finished||(!exam&&!!p&&s.submitted.includes(p.id));
-  const result=p&&response&&visible?check(p.answer,response,{allowGuided:!exam}):null;
+  // Timed exams, archive review and explicitly strict custom practice keep the old rubric.
+  const allowOmittedExplanation=!exam&&!archiveReview&&!requireExplanation;
+  const result=p&&response&&visible?check(p.answer,response,{allowGuided:!exam,allowOmittedExplanation}):null;
   const hint=p?s.hints[p.id]??0:0;
   const active=ready&&!!p&&(!exam||!!s.deadline&&now<s.deadline)&&!s.finished;
-  const submitEnabled=active&&!exam&&!visible&&canSubmit(response,p?.answer.requireExplanation);
+  const submitEnabled=active&&!exam&&!visible&&canSubmit(response,p?.answer.requireExplanation,allowOmittedExplanation);
 
   function finish(){
     if(s.finished||finishing.current)return;
@@ -103,12 +105,12 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   }
   function submit(){
     if(!p||!response||!submitEnabled)return;
-    const attemptId=saveAttempt({problemId:p.id,response,result:check(p.answer,response),timestamp:Date.now(),mode:'training'});
+    const attemptId=saveAttempt({problemId:p.id,response,result:check(p.answer,response,{allowOmittedExplanation}),timestamp:Date.now(),mode:'training'});
     setS(old=>({...old,submitted:[...old.submitted,p.id],attemptIds:{...old.attemptIds,[p.id]:attemptId},skipped:old.skipped.filter(id=>id!==p.id),reviews:Object.fromEntries(Object.entries(old.reviews).filter(([id])=>id!==p.id))}));
   }
   function advance(){
     if(!adaptive||!active||!s.adaptive||!p)return;
-    const outcome=outcomeFor(taskStatus(p,response,visible,false,false,false,s.reviews[p.id]));
+    const outcome=outcomeFor(taskStatus(p,response,visible,false,false,false,s.reviews[p.id],allowOmittedExplanation));
     const random=Math.random();
     setS(old=>{
       if(!old.adaptive||old.adaptive.currentId!==s.adaptive?.currentId||completedCount(old.adaptive)!==completedCount(s.adaptive!))return old;
@@ -165,7 +167,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
   </section>;
 
   const displayedPrompt=problemPrompt(p,!!exam&&!customExam||archiveReview);
-  const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished,s.reviews[q.id]));
+  const statuses=problems.map(q=>taskStatus(q,s.responses[q.id],s.submitted.includes(q.id),s.skipped.includes(q.id),!!exam,s.finished,s.reviews[q.id],allowOmittedExplanation));
   const completed=exam&&!s.finished?statuses.filter(v=>v==='saved').length:statuses.filter(v=>v==='correct'||v==='incorrect'||v==='review').length;
   const remaining=Math.max(0,Math.ceil(((s.deadline??0)-now)/1000));
   const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
@@ -218,7 +220,7 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
           {response?.verdict==='OK'&&<div className="answer-field"><label htmlFor="answer-stdout">Вывод программы</label>
             <textarea id="answer-stdout" className="stdout" spellCheck={false} value={response.stdout} onChange={e=>edit({stdout:e.target.value})} placeholder="Пустое поле = пустой вывод"/>
           </div>}
-          {response?.verdict==='OK'&&p.answer.requireExplanation&&<div className="answer-field"><label htmlFor="answer-explanation">Обоснование</label><textarea id="answer-explanation" value={response.explanation} onChange={e=>edit({explanation:e.target.value})}/></div>}
+          {response?.verdict==='OK'&&p.answer.requireExplanation&&<div className="answer-field"><label htmlFor="answer-explanation">Обоснование</label>{allowOmittedExplanation&&<small>Необязательно</small>}<textarea id="answer-explanation" value={response.explanation} onChange={e=>edit({explanation:e.target.value})}/></div>}
           {response&&response.verdict!=='OK'&&<>
             <div className="answer-field">Строка ошибки ({response.verdict}) <small>(необязательно)</small>
               <p className="line-selection">{line?'Строка '+line:'Не выбрана'}
@@ -234,11 +236,11 @@ export default function Trainer({problems,highlighted,sessionKey,exam,archiveRev
             </div>}
             {!exam&&!p.answer.requireExplanation&&response.reasonMode==='guided'?<label className="answer-field">Причина {response.verdict}
               <select className="reason-select" value={response.reasonId??''} onChange={e=>edit({reasonId:e.target.value||undefined})}>
-                <option value="">Выбери причину</option>
+                <option value="">{allowOmittedExplanation?'Не указывать причину':'Выбери причину'}</option>
                 {reasonsFor(response.verdict).map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
               </select>
               <small>Если подходящей причины нет, переключись на свободное обоснование.</small>
-            </label>:<div className="answer-field"><label htmlFor="answer-explanation">Обоснование</label>
+            </label>:<div className="answer-field"><label htmlFor="answer-explanation">Обоснование</label>{allowOmittedExplanation&&<small>Необязательно — можно сразу проверить ответ.</small>}
               <textarea id="answer-explanation" value={response.explanation} onChange={e=>edit({explanation:e.target.value})} placeholder={response.verdict==='UB'?'Почему поведение неопределённое?':response.verdict==='CE'?'Почему программа не компилируется?':'Почему программа аварийно завершается?'}/>
             </div>}
           </>}

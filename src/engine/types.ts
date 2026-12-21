@@ -11,6 +11,7 @@ export interface Result {
   outputCorrect?:boolean;
   lineCorrect?:boolean|null;
   reasonCorrect?:boolean|null;
+  explanationOmitted?:boolean; // optional training answer, not an assessed explanation
 }
 export interface Exam {id:string;title:string;year:number;variant:number;duration:number;problems:{id:string;points:number}[]}
 
